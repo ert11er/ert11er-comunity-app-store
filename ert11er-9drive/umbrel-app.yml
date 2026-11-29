@@ -6,7 +6,7 @@ category: files
 name: 9Drive
 version: "main"
 tagline: Combine multiple Google Drive and S3 accounts into one self-hosted file manager
-icon: https://raw.githubusercontent.com/zenhosta/9drive/refs/heads/main/docs/media/logo.png
+icon: https://avatars.githubusercontent.com/u/287358902?s=256
 description: >-
   9Drive joins together multiple Google Drive accounts and S3-compatible storage
   buckets into one virtual storage dashboard. Connect your accounts, track combined
