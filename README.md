@@ -50,6 +50,42 @@ small Caddy front proxy on a single port.
 - **Data persistence**: Users, peers, keys and settings are stored in the app's data
   directory.
 
+### 9Drive
+
+[9Drive](https://9drive.zenhosta.com/) combines multiple Google Drive accounts and
+S3-compatible storage buckets into one self-hosted file manager. Connect your
+accounts, see combined quota on a single dashboard, and let uploads automatically
+route to the account with enough free space.
+
+- App ID: `ert11er-9drive`
+- Upstream version: `main`
+- Opens at: `http://umbrel.local:5173`
+- RAM: 1 GB minimum, 2 GB recommended
+
+This package runs the 9Drive all-in-one Docker container with MySQL, a Node.js
+backend, and a React frontend. The first account created becomes the admin and
+can manage Google OAuth credentials, S3 connections, and app updates.
+
+- **First account is always admin**: The first account created on a fresh install
+  automatically becomes the admin. Only the admin can manage Google credentials,
+  app updates, and backup/restore functions.
+- **Google OAuth required for Drive**: Create a Web OAuth client in Google Cloud
+  Console, enable the Google Drive API, and configure the redirect URI
+  `http://umbrel.local:4000/connected-accounts/google/callback` (or your
+  custom domain). Credentials are saved in Settings → Google Credentials.
+- **S3-compatible storage**: Connect AWS S3, Cloudflare R2, MinIO, Wasabi, Backblaze
+  B2, or any custom S3 endpoint via Settings → Connect S3.
+- **Registration control**: Set `ALLOW_REGISTRATION=false` in the app settings to
+  block new sign-ups (including Google) once your account exists.
+- **Backend internal**: The Node.js backend runs on port 4000 internally and is not
+  published to the host. The React frontend reaches it via the Docker network at
+  `http://backend:4000`. Only the frontend (port 5173) is exposed.
+
+```text
+  - Open 9Drive at http://umbrel.local:5173 and create an account.
+  - Go to Settings → Google Credentials to configure your OAuth client.
+  - Connect additional accounts via Settings → Connect Drive or Connect S3.
+  - Manage upload routing and quota in the Quota Tracker.
 ---
 
 ```text
@@ -64,5 +100,9 @@ ert11er-netbird/
   Caddyfile               # reverse proxy config
   config.yaml.template    # NetBird config template
   exports.sh              # key derivation + relay secret
+  data/                     # committed bind-mount scaffolding
+ert11er-9drive/
+  umbrel-app.yml            # app manifest
+  docker-compose.yml        # app deployment (Docker build, MySQL + backend + frontend)
   data/                     # committed bind-mount scaffolding
 ```

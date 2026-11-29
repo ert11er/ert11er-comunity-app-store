@@ -1,0 +1,59 @@
+manifestVersion: 1.1
+id: ert11er-9drive
+storage:
+  dataRoot: data
+category: files
+name: 9Drive
+version: "main"
+tagline: Combine multiple Google Drive and S3 accounts into one self-hosted file manager
+icon: https://raw.githubusercontent.com/zenhosta/9drive/refs/heads/main/docs/media/logo.png
+description: >-
+  9Drive joins together multiple Google Drive accounts and S3-compatible storage
+  buckets into one virtual storage dashboard. Connect your accounts, track combined
+  quota, upload files, organize with virtual folders, preview files, and let the
+  backend route uploads to the account with enough free space.
+
+  **Getting started:**
+
+  1. Open 9Drive from Umbrel and create an account. The first account becomes the
+     admin and can manage Google credentials, updates, and backup/restore.
+
+  2. Go to **Settings → Google Credentials** and configure your OAuth client from
+     Google Cloud Console (enable the Google Drive API, set up a Web application
+     client with authorized origins `http://umbrel.local:5173` and redirect URI
+     `http://umbrel.local:4000/connected-accounts/google/callback`).
+
+  3. Add additional Google accounts via **Settings → Connect Drive**, or connect
+     an S3-compatible bucket (AWS S3, Cloudflare R2, MinIO, Wasabi, Backblaze B2)
+     via **Settings → Connect S3**.
+
+  4. Open **Quota Tracker** to see your combined storage and choose an upload
+     routing policy (most available, round-robin, or priority order).
+
+  5. Start uploading and sharing files via the web interface or API.
+
+
+  **Notes:**
+
+  - The first account on a fresh install always becomes the admin. Only the admin
+    can manage Google credentials, app updates, and backup/restore functions.
+  - Set `ALLOW_REGISTRATION=false` in the app settings to block new sign-ups
+    (including Google sign-ins) once your account exists.
+  - By default the frontend and backend only listen on `127.0.0.1`. To expose them
+    on your network, either configure an HTTPS reverse proxy in front of Umbrel, or
+    set `BIND_ADDRESS=0.0.0.0` in the .env file (not recommended for production).
+  - Combined storage quota and upload routing require at least one Google Drive
+    account or S3 bucket to be connected.
+releaseNotes: ""
+developer: Zenhosta
+website: https://9drive.zenhosta.com/
+dependencies: []
+repo: https://github.com/zenhosta/9drive
+support: https://github.com/zenhosta/9drive/issues
+port: 5173
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: ert11er
+submission: https://github.com/ert11er/ert11er-comunity-app-store
