@@ -1,0 +1,72 @@
+version: "3.7"
+
+services:
+
+  youtarr-db:
+    image: mariadb:10.3
+    container_name: youtarr-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-123qweasd}
+      MYSQL_DATABASE: ${DB_NAME:-youtarr}
+      MYSQL_TCP_PORT: ${DB_PORT:-3321}
+      MYSQL_CHARSET: utf8mb4
+      MYSQL_COLLATION: utf8mb4_unicode_ci
+    volumes:
+      - ${APP_DATA_DIR}/database:/var/lib/mysql
+    command: --port=${DB_PORT:-3321} --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --innodb-file-per-table=1 --innodb-large-prefix=ON
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-P", "${DB_PORT:-3321}", "-u", "${DB_USER:-root}", "-p${DB_PASSWORD:-123qweasd}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  youtarr:
+    image: ${YOUTARR_IMAGE:-dialmaster/youtarr:latest}
+    container_name: youtarr
+    restart: unless-stopped
+    user: "${YOUTARR_UID:-0}:${YOUTARR_GID:-0}"
+    depends_on:
+      youtarr-db:
+        condition: service_healthy
+    environment:
+      IN_DOCKER_CONTAINER: 1
+      TZ: ${TZ:-UTC}
+      DB_HOST: ${DB_HOST:-youtarr-db}
+      DB_PORT: ${DB_PORT:-3321}
+      DB_USER: ${DB_USER:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-123qweasd}
+      DB_NAME: ${DB_NAME:-youtarr}
+      AUTH_ENABLED: ${AUTH_ENABLED:-}
+      EXTERNAL_API_ENABLED: ${EXTERNAL_API_ENABLED:-false}
+      AUTH_PRESET_USERNAME: ${AUTH_PRESET_USERNAME:-}
+      AUTH_PRESET_PASSWORD: ${AUTH_PRESET_PASSWORD:-}
+      TRUST_PROXY: ${TRUST_PROXY:-}
+      YOUTARR_COOKIES_FILE: ${YOUTARR_COOKIES_FILE:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      LOG_FILE_MAX_SIZE: ${LOG_FILE_MAX_SIZE:-}
+      LOG_FILE_MAX_COUNT: ${LOG_FILE_MAX_COUNT:-}
+      OUTPUT_DIR_HEALTHCHECK_TIMEOUT: ${OUTPUT_DIR_HEALTHCHECK_TIMEOUT:-}
+      YOUTUBE_OUTPUT_DIR: ${YOUTUBE_OUTPUT_DIR}
+      LOGGING_UTC: 'true'
+    ports:
+      - "${APP_PROXY_PORT:-3087}:3011"
+    volumes:
+      - ${YOUTUBE_OUTPUT_DIR}:/usr/src/app/data
+      - ${APP_DATA_DIR}/server/images:/app/server/images
+      - ${APP_DATA_DIR}/config:/app/config
+      - ${APP_DATA_DIR}/jobs:/app/jobs
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--output", "/dev/null", "http://localhost:3011/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  default:
+    name: youtarr-network
+
+volumes:
+  youtarr-db-data:

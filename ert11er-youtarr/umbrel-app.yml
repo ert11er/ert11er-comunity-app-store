@@ -1,0 +1,77 @@
+manifestVersion: 1.1
+id: ert11er-youtarr
+storage:
+  dataRoot: data
+category: media
+name: Youtarr
+version: "latest"
+tagline: Self-hosted YouTube downloader that automatically downloads, organizes, and schedules channel content with Plex, Jellyfin, and Emby integration
+icon: https://raw.githubusercontent.com/DialmasterOrg/Youtarr/refs/heads/main/logo.png
+description: >-
+  Youtarr is a self-hosted YouTube downloader, powered by yt-dlp, that
+  automatically downloads videos from your favorite channels and playlists.
+  It provides metadata for multiple media servers, mirrors your subscribed
+  YouTube playlists into Plex, Jellyfin, and Emby as native playlists, pulls
+  watch status back from those servers so you can filter your library by what's
+  been watched, and refreshes your Plex, Jellyfin, or Emby library after each
+  download so new videos show up right away.
+
+  **Getting started:**
+
+  1. Open Youtarr from Umbrel and create an admin account on first run.
+
+  2. Configure your database settings (MariaDB defaults to ./database or a named volume).
+
+  3. Set up your YouTube authentication:
+     - Use a cookies file for member-only videos and age-restricted content
+     - Or connect via OAuth for seamless integration
+
+  3. Add your first channel subscription:
+     - Import subscriptions from a Google Takeout file
+     - Or manually add a channel URL
+
+  4. Configure download settings:
+     - Set quality preferences (360p to 4K)
+     - Choose format (video with MP3, video only, MP3 only)
+     - Enable SponsorBlock to remove sponsored segments
+
+  5. Connect your media server (Plex, Jellyfin, or Emby):
+     - Configure integration in Settings → Media Servers
+     - Youtarr will refresh your library after each download
+
+  6. Start managing your YouTube library and enjoy offline viewing!
+
+  **Notes:**
+
+  - The first account created becomes the admin. Only the admin can manage
+    service connections, app updates, and backup/restore functions.
+  - Set `ALLOW_REGISTRATION=false` in the app settings to block new sign-ups
+    once your account exists.
+  - By default uses SQLite storage at `/app/config`. For PostgreSQL or MariaDB,
+    configure `DB_HOST`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME` environment
+    variables.
+  - Always preserve your config volume when upgrading or migrating. Loss of
+    `secrets.json` or database data means settings and API keys cannot be
+    recovered.
+  - Incognito mode is available to hide sensitive data (channel names, video
+    titles, URLs) across the entire UI — everything disguises as Linux ISO
+    downloads for safe screenshotting.
+  - Youtarr runs exclusively via Docker; direct `npm start`/Node deployments are
+    unsupported.
+  - Database migration guide: Fresh installs use Docker named-volume storage.
+    Existing bind-mounted installs may use `./database`; on virtualized filesystems
+    this can be risky for MariaDB schema migrations. See the documentation for
+    migrating from bind-mount to named volume.
+releaseNotes: ""
+developer: DialmasterOrg
+website: https://youtarr.com
+dependencies: []
+repo: https://github.com/DialmasterOrg/Youtarr
+support: https://github.com/DialmasterOrg/Youtarr/issues
+port: 3087
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: ert11er
+submission: https://github.com/ert11er/ert11er-comunity-app-store

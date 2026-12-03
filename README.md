@@ -170,4 +170,8 @@ ert11er-9drive/
   umbrel-app.yml            # app manifest
   docker-compose.yml        # app deployment (Docker build, MySQL + backend + frontend)
   data/                     # committed bind-mount scaffolding
+ert11er-youtarr/
+  umbrel-app.yml            # app manifest
+  docker-compose.yml        # app deployment (Docker Compose with MariaDB + youtarr)
+  data/                     # committed bind-mount scaffolding
 ```
