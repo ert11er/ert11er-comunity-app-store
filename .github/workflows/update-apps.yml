@@ -1,0 +1,92 @@
+name: Update Community Apps
+
+on:
+  schedule:
+    # Runs every 2 days
+    - cron: '0 0 */2 * *'
+  workflow_dispatch:
+
+jobs:
+  check-and-update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Git config
+        run: |
+          git config user.name "ert11er Bot"
+          git config user.email "bot@ert11er.com"
+
+      - name: Update OmniRoute manifest
+        run: |
+          latest_tag=$(curl -s "https://registry-1.docker.io/v2/diegosouzapw/omniroute/tags/list" | jq -r '.[0]')
+          current_tag=$(grep -oP "version: \"\K[^\"]+" ert11er-omniroute/umbrel-app.yml || true)
+          if [ "$latest_tag" != "$current_tag" ] && [ -n "$latest_tag" ]; then
+            echo "OmniRoute: updating from $current_tag to $latest_tag"
+            sed -i "s/version: \"[^\"]*\"/version: \"$latest_tag\"/" ert11er-omniroute/umbrel-app.yml
+            changed=1
+          else
+            changed=0
+          fi
+
+      - name: Update NetBird server manifest
+        run: |
+          latest_digest=$(curl -sI "https://registry-1.docker.io/v2/netbirdio/netbird-server/manifests/latest" | grep -i docker-content-digest | awk '{print $2}' | tr -d '\r')
+          current_digest=$(grep -oP "sha256:[0-9a-f]+" ert11er-netbird/umbrel-app.yml || true)
+          if [ "$latest_digest" != "$current_digest" ] && [ -n "$latest_digest" ]; then
+            echo "NetBird server: updating digest"
+            sed -i "s/sha256:[0-9a-f]\+/sha256:$latest_digest/" ert11er-netbird/umbrel-app.yml
+            changed=1
+          else
+            changed=0
+          fi
+
+      - name: Update NetBird dashboard manifest
+        run: |
+          latest_digest=$(curl -sI "https://registry-1.docker.io/v2/netbirdio/dashboard/manifests/latest" | grep -i docker-content-digest | awk '{print $2}' | tr -d '\r')
+          current_digest=$(grep -oP "sha256:[0-9a-f]+" ert11er-netbird/docker-compose.yml || true)
+          if [ "$latest_digest" != "$current_digest" ] && [ -n "$latest_digest" ]; then
+            echo "NetBird dashboard: updating digest"
+            sed -i "s/sha256:[0-9a-f]\+/sha256:$latest_digest/" ert11er-netbird/docker-compose.yml
+            changed=1
+          else
+            changed=0
+          fi
+
+      - name: Update Arr Dashboard manifest
+        run: |
+          latest_tag=$(curl -s "https://registry-1.docker.io/v2/khak1s/arr-dashboard/tags/list" | jq -r '.[0]')
+          current_tag=$(grep -oP "version: \"\K[^\"]+" ert11er-arr-dashboard/umbrel-app.yml || true)
+          if [ "$latest_tag" != "$current_tag" ] && [ -n "$latest_tag" ]; then
+            echo "Arr Dashboard: updating from $current_tag to $latest_tag"
+            sed -i "s/version: \"[^\"]*\"/version: \"$latest_tag\"/" ert11er-arr-dashboard/umbrel-app.yml
+            changed=1
+          else
+            changed=0
+          fi
+
+      - name: Update 9Drive manifest
+        run: |
+          latest_tag=$(curl -s "https://hub.docker.com/v2/repositories/zenhosta/9drive/tags/" | jq -r '["results"]|.[0]["name"]')
+          current_tag=$(grep -oP "version: \"\K[^\"]+" ert11er-9drive/umbrel-app.yml || true)
+          if [ "$latest_tag" != "$current_tag" ] && [ -n "$latest_tag" ]; then
+            echo "9Drive: updating from $current_tag to $latest_tag"
+            sed -i "s/version: \"[^\"]*\"/version: \"$latest_tag\"/" ert11er-9drive/umbrel-app.yml
+            changed=1
+          else
+            changed=0
+          fi
+
+      - name: Commit and push changes
+        if: changed
+        run: |
+          git add ert11er-omniroute/umbrel-app.yml ert11er-netbird/umbrel-app.yml ert11er-arr-dashboard/umbrel-app.yml ert11er-9drive/umbrel-app.yml
+          git commit -m "chore: update app manifests [skip ci]"
+          git push origin HEAD:${GITHUB_REF#refs/heads/}
