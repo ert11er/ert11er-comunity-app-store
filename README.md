@@ -86,7 +86,72 @@ can manage Google OAuth credentials, S3 connections, and app updates.
   - Go to Settings → Google Credentials to configure your OAuth client.
   - Connect additional accounts via Settings → Connect Drive or Connect S3.
   - Manage upload routing and quota in the Quota Tracker.
+- **Backend internal**: The Node.js backend runs on port 4000 internally and is not
+  published to the host. The React frontend reaches it via the Docker network at
+  `http://backend:4000`. Only the frontend (port 5173) is exposed.
+
+### Arr Dashboard
+
+[Arr Dashboard](https://github.com/Kha-kis/arr-dashboard) is a unified dashboard
+for managing multiple Sonarr, Radarr, Prowlarr, Lidarr, and Readarr instances.
+Consolidate your media automation management into a single, secure, and powerful
+interface.
+
+- App ID: `ert11er-arr-dashboard`
+- Upstream version: `latest`
+- Opens at: `http://umbrel.local:3000`
+- RAM: 2 GB minimum, 4 GB recommended
+
+This package runs the `khak1s/arr-dashboard:latest` Docker image, which
+combines API (Fastify) and web (Next.js) into a single container. The first
+account created becomes the admin and can manage service connections, app
+updates, and backup/restore functions.
+
+- **First account is always admin**: The first account created on a fresh install
+  automatically becomes the admin. Only the admin can manage service connections,
+  app updates, and backup/restore functions.
+- **Service integration**: Add Sonarr, Radarr, Prowlarr, Lidarr, and/or Readarr
+  instances in Settings → Services. Optionally connect Plex, Tautulli, Jellyfin,
+  Emby, or Seerr for enhanced features.
+- **Storage**: By default uses SQLite at `/config/prod.db`. For PostgreSQL, set
+  `DATABASE_URL` in the app settings. Always preserve your `/config` volume when
+  upgrading or migrating — loss of `secrets.json` means encrypted API keys cannot
+  be decrypted.
+- **Incognito mode**: Hide sensitive data (media titles, usernames, server names,
+  URLs) across the entire UI — everything disguises as Linux ISO downloads for
+  safe screenshotting.
+- **Registration control**: Set `ALLOW_REGISTRATION=false` in the app settings to
+  block new sign-ups (including Google) once your account exists.
+
+```text
+  - Open Arr Dashboard at http://umbrel.local:3000 and create an admin account.
+  - Add your *arr service instances in Settings → Services.
+  - Optionally connect Plex, Tautulli, Jellyfin, Emby, or Seerr.
+  - Use the dashboard for library management, statistics, calendar, and discovery.
 ---
+
+```text
+umbrel-app-store.yml        # store metadata
+ert11er-omniroute/
+  umbrel-app.yml            # app manifest
+  docker-compose.yml        # app deployment
+  data/                     # committed bind-mount scaffolding
+ert11er-netbird/
+  umbrel-app.yml            # app manifest
+  docker-compose.yml        # app deployment
+  Caddyfile               # reverse proxy config
+  config.yaml.template    # NetBird config template
+  exports.sh              # key derivation + relay secret
+  data/                     # committed bind-mount scaffolding
+ert11er-9drive/
+  umbrel-app.yml            # app manifest
+  docker-compose.yml        # app deployment (Docker build, MySQL + backend + frontend)
+  data/                     # committed bind-mount scaffolding
+ert11er-arr-dashboard/
+  umbrel-app.yml            # app manifest
+  docker-compose.yml        # app deployment (Docker run with config volume)
+  data/                     # committed bind-mount scaffolding
+```
 
 ```text
 umbrel-app-store.yml        # store metadata

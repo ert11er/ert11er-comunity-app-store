@@ -1,0 +1,57 @@
+manifestVersion: 1.1
+id: ert11er-arr-dashboard
+storage:
+  dataRoot: data
+category: media
+name: Arr Dashboard
+version: "latest"
+tagline: Unified dashboard for managing Sonarr, Radarr, Prowlarr, Lidarr, Readarr, Plex, Tautulli, Jellyfin, Emby, and Seerr instances
+icon: https://raw.githubusercontent.com/Kha-kis/arr-dashboard/refs/heads/main/logo.png
+description: >-
+  Arr Dashboard is a unified dashboard for managing multiple Sonarr, Radarr,
+  Prowlarr, Lidarr, and Readarr instances. Consolidate your media automation
+  management into a single, secure, and powerful interface.
+
+  **Getting started:**
+
+  1. Open Arr Dashboard from Umbrel and create an admin account on first run.
+
+  2. Add your Sonarr, Radarr, Prowlarr, Lidarr, and/or Readarr instances
+     in Settings → Services.
+
+  3. Optionally connect Plex, Tautulli, Jellyfin, Emby, or Seerr for enhanced
+     features like now playing, watch history, and library enrichment.
+
+  4. Start managing your media library, view statistics, calendar, history,
+     and use the discovery and notification features.
+
+
+  **Notes:**
+
+  - The first account created becomes the admin. Only the admin can manage
+    service connections, app updates, and backup/restore functions.
+  - Set `ALLOW_REGISTRATION=false` in the app settings to block new sign-ups
+    once your account exists.
+  - By default the app uses SQLite storage at `/config/prod.db`. For
+    PostgreSQL, set `DATABASE_URL` in the app settings.
+  - Combined storage (library, history, statistics) across all instances is
+    supported — see the [documentation](https://github.com/Kha-kis/arr-dashboard/wiki)
+    for topology restrictions.
+  - Always preserve your `/config` volume when upgrading or migrating. Loss of
+    `secrets.json` means encrypted API keys cannot be decrypted.
+  - Incognito mode is available to hide sensitive data (media titles, usernames,
+    server names, URLs) across the entire UI — everything disguises as Linux ISO
+    downloads for safe screenshotting.
+releaseNotes: ""
+developer: khak1s
+website: https://github.com/Kha-kis/arr-dashboard
+dependencies: []
+repo: https://github.com/Kha-kis/arr-dashboard
+support: https://github.com/Kha-kis/arr-dashboard/issues
+port: 3000
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: ert11er
+submission: https://github.com/ert11er/ert11er-comunity-app-store
