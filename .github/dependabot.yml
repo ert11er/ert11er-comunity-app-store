@@ -1,0 +1,28 @@
+version: 2
+updates:
+  # Update Docker Compose files in all subdirectories
+  - package-ecosystem: "docker-compose"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+    # Group all Docker updates into a single PR for easier management
+    groups:
+      docker-dependencies:
+        patterns:
+          - "*"
+
+  # Update GitHub Actions used in your workflows
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+    groups:
+      github-actions-dependencies:
+        patterns:
+          - "*"

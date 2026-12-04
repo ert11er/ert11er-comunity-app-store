@@ -1,3 +1,4 @@
+# renovate: datasource=docker depName=netbirdio/dashboard
 version: "3.7"
 
 services:

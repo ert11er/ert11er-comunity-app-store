@@ -1,0 +1,23 @@
+{
+  "$schema": "https://renovatebot.com",
+  "extends": ["config:recommended"],
+  "automerge": true,
+  "automergeType": "branch",
+  "platformAutomerge": true,
+  "packageRules": [
+    {
+      "matchManagers": ["docker-compose", "custom.regex"],
+      "groupName": "Umbrel App Updates",
+      "automerge": true
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "fileMatch": ["(^|/)umbrel-app\\.yml$"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>.*?) depName=(?<depName>.*?)\\s+version:\\s*\"?(?<currentValue>[^\"\\s]+)\"?"
+      ]
+    }
+  ]
+}

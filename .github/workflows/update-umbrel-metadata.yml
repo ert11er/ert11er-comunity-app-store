@@ -1,0 +1,29 @@
+name: Sync umbrel-app.yml Version
+
+on:
+  pull_request:
+    types: [ opened, synchronize, reopened ]
+
+jobs:
+  update-umbrel-app:
+    # Only run for successful pull requests created by Dependabot.
+    # Remove this line to run the action on all pull requests.
+    if: success() && (github.event.pull_request.user.login == 'dependabot[bot]')
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write # Required to allow the action to commit changes to the branch. 
+      pull-requests: write # Required to make comments on the pull request.
+
+    steps:
+      # 1. Check out the pull request branch
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+
+      # 2. Run the update action
+      - uses: CPardi/update-umbrel-app-action@v0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          # Optional inputs are available to customise which service to get the version from
