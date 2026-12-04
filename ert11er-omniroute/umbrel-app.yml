@@ -6,7 +6,7 @@ backupIgnore:
   - data/redis/*
 category: ai
 name: OmniRoute
-version: "3.8.53"
+version: "3.8.53-web"
 tagline: One OpenAI-compatible endpoint for 380+ AI providers with automatic fallback
 icon: https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.53/public/icon-512.png
 description: >-
