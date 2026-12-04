@@ -85,7 +85,6 @@ jobs:
           fi
 
       - name: Commit and push changes
-        if: changed
         run: |
           git add ert11er-omniroute/umbrel-app.yml ert11er-netbird/umbrel-app.yml ert11er-arr-dashboard/umbrel-app.yml ert11er-9drive/umbrel-app.yml
           git commit -m "chore: update app manifests [skip ci]"
