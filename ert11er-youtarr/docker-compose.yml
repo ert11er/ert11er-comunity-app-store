@@ -4,7 +4,7 @@ version: "3.7"
 services:
 
   youtarr-db:
-    image: mariadb:10.3
+    image: mariadb:10.11
     container_name: youtarr-db
     restart: unless-stopped
     environment:
