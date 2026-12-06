@@ -1,0 +1,15 @@
+verified: 10.6.0 on umbrelOS 2.0.1 (2026-11-24)
+logs:
+  db: database system is ready to accept connections
+steps:
+  - goto: /auth?intent=register
+  - fill: {css: "input[name=username]", value: admin}
+  - fill: {css: "input[name=password]", value: Verify-Ryot-1}
+  - fill: {css: "input[name=confirm]", value: Verify-Ryot-1}
+  - click: {role: button, name: Register}
+  - see: Please login with your new credentials
+  - fill: {css: "input[name=username]", value: admin}
+  - fill: {css: "input[name=password]", value: Verify-Ryot-1}
+  - click: {role: button, name: Login}
+  - see: In Progress
+  - shot: dashboard
