@@ -1,0 +1,41 @@
+version: "3.7"
+
+services:
+
+  arm:
+    image: automaticrippingmachine/automatic-ripping-machine:latest
+    container_name: arm
+    restart: unless-stopped
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=UTC
+    ports:
+      - "${APP_PROXY_PORT:-8080}:8080"
+    volumes:
+      - ${APP_DATA_DIR}/config:/home/arm/config
+      - ${APP_DATA_DIR}/data:/home/arm/data
+      - ${APP_DATA_DIR}/server/images:/home/arm/server/images
+      - ${APP_DATA_DIR}/jobs:/home/arm/jobs
+      - /dev/bus/usb:/dev/bus/usb
+    # Optimal concurrency for ripping jobs
+    -omax-jobs=4
+    # Memory limit - ripping and transcoding can be memory intensive
+    mem_limit: 2g
+    # Devices for optical drives
+    devices:
+      - /dev/sr0
+      - /dev/sr1
+      - /dev/sr2
+      - /dev/sr3
+    # Health check
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--output", "/dev/null", "http://localhost:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  default:
+    name: arm-network
