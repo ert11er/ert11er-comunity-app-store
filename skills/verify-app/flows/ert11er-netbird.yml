@@ -1,0 +1,9 @@
+# Scaffold flow: proves the app installs and serves its dashboard/setup page.
+# NetBird publishes its Caddy front directly (TCP 20347, no app_proxy) because
+# peers need h2c gRPC. Extend with the first-admin setup once you can run:
+#   node skills/verify-app/scripts/verify.mjs explore ert11er-netbird --fresh --serve
+timeout: 300
+steps:
+  - goto: /
+  - see: NetBird
+  - shot: landing

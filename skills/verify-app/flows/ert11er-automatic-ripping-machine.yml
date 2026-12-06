@@ -1,0 +1,9 @@
+# Scaffold flow: proves the app installs and serves the ARM login/dashboard.
+# Default admin login is admin / password (change it after first sign-in).
+# Extend with the login + drive scan once you can run:
+#   node skills/verify-app/scripts/verify.mjs explore ert11er-automatic-ripping-machine --fresh --serve
+timeout: 300
+steps:
+  - goto: /
+  - see: Automatic Ripping Machine
+  - shot: landing

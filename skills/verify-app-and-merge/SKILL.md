@@ -6,7 +6,7 @@ description: Get a Renovate PR of this store merged. Read the upstream changelog
 # Verify an app update and merge it
 
 Handles Renovate PRs (`renovate/*` branches, opened by `renovate[bot]`) on
-mathieuletyrant/umbrel-community-app-store. Read `CLAUDE.md` first.
+ert11er/ert11er-comunity-app-store. Read `agents.md` first.
 
 **The deliverable is a merged PR.** A comment is the fallback for what you really
 cannot fix, not the normal ending. Never claim "sandbox limit" from a guess: `doctor`
@@ -25,7 +25,7 @@ cannot fix, not the normal ending. Never claim "sandbox limit" from a guess: `do
 ## Step 0 — preflight (one minute, saves ten)
 
 ```sh
-V=.claude/skills/verify-app/scripts/verify.mjs
+V=skills/verify-app/scripts/verify.mjs
 node $V doctor                      # ✗ = blocking, ⚠ = degraded, with the fix command
 node $V up                          # Bash run_in_background: boots umbrelOS while you read the changelog
 ```
@@ -33,7 +33,7 @@ node $V up                          # Bash run_in_background: boots umbrelOS whi
 - `doctor` ✗ on Docker: `up` starts dockerd itself when it is installed and you are
   root. Only when `doctor` still fails after `up` is it a sandbox problem: comment with
   the `doctor` output and stop (that's the one case nothing here can fix; the fix is
-  the environment's setup script, `.claude/skills/verify-app/scripts/setup-cloud.sh`).
+  the environment's setup script, `skills/verify-app/scripts/setup-cloud.sh`).
 - `doctor` ⚠ on `UPLOADS_TOKEN` or `uploads`: the run can't put proofs on the PR, so
   it can't merge. Finish everything else (changelog, releaseNotes, verify), then comment.
 
@@ -44,7 +44,7 @@ node $V up                          # Bash run_in_background: boots umbrelOS whi
    type (patch / minor / major / digest-only). Check it out:
    `git fetch origin master <branch> && git checkout <branch>` (`--changed` diffs
    against `origin/master`). PRs that only touch `.github/workflows/` or
-   `.claude/skills/` (action digests, verify-app's umbrelOS image): skip to step 6.
+   `skills/` (action digests, verify-app's umbrelOS image): skip to step 6.
 2. **Changelog.** Read the upstream notes for every version between old and new: the PR
    body first (Renovate embeds the releases), then the upstream repo (`repo:` /
    `website:` in `umbrel-app.yml`): GitHub releases, CHANGELOG, docs site, Docker Hub,
@@ -72,7 +72,7 @@ node $V up                          # Bash run_in_background: boots umbrelOS whi
    to the PR branch. Renovate stops rebasing the PR after your push; that's expected.
 4. **Verify.** Once `up` has finished:
    `node $V run --changed --pr <n>` (Bash `run_in_background: true`, then carry on).
-   When it ends, Read `summary.png`. Follow `.claude/skills/verify-app/SKILL.md`. An app
+   When it ends, Read `summary.png`. Follow `skills/verify-app/SKILL.md`. An app
    with no flow still runs: install + containers + HTTP checks count, with a generic shot.
    The run's last line says `proofs on PR #n: k/k uploaded`; anything else means the
    proof isn't on the PR yet (`node $V attach --pr <n>` retries without re-running).
@@ -84,7 +84,7 @@ node $V up                          # Bash run_in_background: boots umbrelOS whi
 5. **Fix, don't report.** On a ❌, or when the changelog announces a breaking change,
    fix it on the PR branch and re-run step 4 (up to three runs in all):
    - step can't find its element, new wizard, changed login → flow drift: `explore`,
-     then update `.claude/skills/verify-app/flows/<app-id>.yml`;
+     then update `skills/verify-app/flows/<app-id>.yml`;
    - locale, timeout, blank shot, a sandbox-only quirk → fix `verify.mjs` or the flow
      (`egress: true`, `mock`), never by deleting an assertion;
    - renamed env var, new port, moved path, new required setting → adapt that app's

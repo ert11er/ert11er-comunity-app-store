@@ -1,0 +1,9 @@
+# Scaffold flow: proves the app installs, its bundled MariaDB is healthy, and
+# the web UI renders. Extend with admin creation / channel setup once you can
+# run:
+#   node skills/verify-app/scripts/verify.mjs explore ert11er-youtarr --fresh --serve
+timeout: 300
+steps:
+  - goto: /
+  - see: Youtarr
+  - shot: landing

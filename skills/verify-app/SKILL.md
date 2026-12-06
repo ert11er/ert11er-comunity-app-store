@@ -6,13 +6,13 @@ description: Verify an app of this store end to end on a throwaway umbrelOS (Doc
 # Verify an app on a test umbrelOS
 
 `scripts/verify.mjs` runs umbrelOS in Docker ([dockur/umbrel](https://github.com/dockur/umbrel), pinned
-by digest), publishes **the working tree** (uncommitted changes included) as the `mathieu` community
+by digest), publishes **the working tree** (uncommitted changes included) as the `ert11er` community
 store, installs the app the way a user would, runs the app's flow from `flows/<app-id>.yml` in
 Chromium, and writes a proof image.
 
 ```sh
-V=.claude/skills/verify-app/scripts/verify.mjs
-node $V run mathieu-healarr mathieu-lingarr --pr 123   # several apps, proofs on the PR
+V=skills/verify-app/scripts/verify.mjs
+node $V run ert11er-youtarr ert11er-arr-dashboard --pr 123   # several apps, proofs on the PR
 node $V run --changed                  # apps touched vs origin/master (app folder or its flow)
 node $V run --all                      # the whole store
 ```
@@ -86,7 +86,7 @@ proof comment of your own on top of it.
 Needs `UPLOADS_TOKEN` (set in the environment's settings, never pasted in a conversation;
 `uploads whoami` checks it). The CLI is `uploads` when installed, else `npx -y
 @buildinternet/uploads@0.56.7` (the run falls back to it by itself). The repo is linked to the
-uploads workspace (`uploads github link --status --repo mathieuletyrant/umbrel-community-app-store`).
+uploads workspace (`uploads github link --status --repo ert11er/ert11er-comunity-app-store`).
 The run ends with `proofs on PR #n: k/k uploaded`; any other count means a proof is missing on
 the PR (`attach --pr <n>` retries). If it prints `PR comment failed`, post the comment yourself
 with the Markdown line it prints: `![alt](embedUrl)`, never the `<img>` tag of the upload's
@@ -106,7 +106,7 @@ On a machine you don't know (a cloud sandbox), run `doctor` before anything else
 
 1. Every flow is linted (last shot after a `see`/`http`) before anything starts.
 2. The `requires` apps of the whole run are installed and healthy (official store ids like
-   `radarr`, or `mathieu-*`), in parallel.
+   `radarr`, or `ert11er-*`), in parallel.
 3. For each app (3 at a time): it installs through umbreld (`apps.install`) — catches
    manifest/compose errors, bad tags (`manifest unknown`), port clashes.
 4. Every container running, `healthy` when it has a healthcheck, one-shot services exited 0.
@@ -131,7 +131,7 @@ settings:                     # the app's umbrelOS settings (manifest `environme
   RADARR_API_KEY: ${RADARR_API_KEY}
 fixtures: [movie, show]       # sample media dropped into /downloads after install (see below)
 setup:                        # shell commands run on the host after install (retried until they succeed)
-  - docker exec mathieu-x_server_1 touch /config/seed
+  - docker exec ert11er-x_server_1 touch /config/seed
 logs:                         # service → regex that must appear in <app-id>_<service>_1 logs
   server: started successfully
 steps:                        # run on http://localhost:<port>, in order
@@ -210,7 +210,7 @@ workaround, why the flow stops early).
 ## Maintaining
 
 - **New app** → add `flows/<app-id>.yml` in the same change and run it. Before opening the
-  PR, check the rest of the new-app checklist in `CLAUDE.md` too, especially the Renovate
+  PR, check the rest of the new-app checklist in `agents.md` too, especially the Renovate
   wiring (`# renovate:` annotation + `renovate.json` `commitMessageTopic` rule), and run
   `python3 .github/scripts/validate_apps.py`.
 - **App changed** (compose, env, ports, image bump) → `run` it. When the upstream UI changed,

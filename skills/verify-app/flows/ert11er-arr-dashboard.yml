@@ -1,0 +1,8 @@
+# Scaffold flow: proves the app installs and serves the sign-up/login screen.
+# Extend with the first-admin account creation once you can run:
+#   node skills/verify-app/scripts/verify.mjs explore ert11er-arr-dashboard --fresh --serve
+timeout: 300
+steps:
+  - goto: /
+  - see: Arr Dashboard
+  - shot: landing

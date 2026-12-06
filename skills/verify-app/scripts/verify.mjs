@@ -20,6 +20,9 @@ const GIT_PORT = Number(process.env.VERIFY_GIT_PORT || 8418)
 const CONTROL_PORT = Number(process.env.VERIFY_CONTROL_PORT || 8419)
 const PASSWORD = 'umbrel-verify'
 const CONTAINER = 'umbrel-verify'
+// Store id of this repository; every app folder is prefixed `<store id>-`.
+const STORE_ID = process.env.VERIFY_STORE_ID || 'ert11er'
+const APP_PREFIX = `${STORE_ID}-`
 
 // renovate: datasource=docker depName=dockurr/umbrel
 const UMBREL_IMAGE = 'dockurr/umbrel:2.0.1@sha256:e06387aabc65f72e947017924b351039064601701f361a887d0d11d73d1209d6'
@@ -785,7 +788,7 @@ ${body === undefined ? '' : `<pre style="color:#8b93a7">${esc(body)}</pre>`}
 
 async function umbrelShots(page, appId, out) {
 	const files = []
-	await page.goto(`http://localhost:${UMBREL_PORT}/community-app-store/${appId.split('-')[0]}`)
+	await page.goto(`http://localhost:${UMBREL_PORT}/community-app-store/${STORE_ID}`)
 	await settle(page)
 	await page.getByText(readYaml(path.join(REPO, appId, 'umbrel-app.yml')).name, {exact: true}).first().scrollIntoViewIfNeeded().catch(() => {})
 	files.push(path.join(out, `${appId}.01-store.png`))
@@ -1215,14 +1218,17 @@ function changedApps() {
 		...sh('git', ['-C', REPO, 'ls-files', '--others', '--exclude-standard']).split('\n'),
 	]
 	const apps = new Set()
+	const flowsRel = path.relative(REPO, FLOWS_DIR).split(path.sep).join('/')
+	const appRe = new RegExp(`^(${APP_PREFIX}[^/]+)/`)
+	const flowRe = new RegExp(`^${flowsRel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/(${APP_PREFIX}[^/]+)\\.yml$`)
 	for (const f of files) {
-		const m = f.match(/^(mathieu-[^/]+)\//) ?? f.match(/^\.claude\/skills\/verify-app\/flows\/(mathieu-[^/]+)\.yml$/)
+		const m = f.match(appRe) ?? f.match(flowRe)
 		if (m && fs.existsSync(path.join(REPO, m[1], 'umbrel-app.yml'))) apps.add(m[1])
 	}
 	return [...apps]
 }
 
-const allApps = () => fs.readdirSync(REPO).filter((d) => d.startsWith('mathieu-') && fs.existsSync(path.join(REPO, d, 'umbrel-app.yml')))
+const allApps = () => fs.readdirSync(REPO).filter((d) => d.startsWith(APP_PREFIX) && fs.existsSync(path.join(REPO, d, 'umbrel-app.yml')))
 
 // ── CLI ──────────────────────────────────────────────────────────────────────
 

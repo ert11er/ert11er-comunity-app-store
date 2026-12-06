@@ -91,6 +91,34 @@ through optical drives (`/dev/sr0`–`/dev/sr3`, `/dev/bus/usb`). Requires one o
 more optical drives (Blu-ray, DVD, CD) to function. The default admin login is
 `admin` / `password`; change it after first sign-in.
 
+## Repository checks
+
+This store has its own validator for the packaging rules (see `agents.md`):
+
+```sh
+python3 .github/scripts/validate_apps.py
+```
+
+It checks app id/folder prefix, manifest fields and categories, port range and
+uniqueness, `storage.dataRoot`, `app_proxy` wiring, pinned images (tag + digest,
+no `latest`), `restart: on-failure`, no `build:`/`container_name`/named
+volumes, and that every `${APP_DATA_DIR}` bind source is committed. CI runs it
+on every push and pull request (`.github/workflows/validate-apps.yml`).
+
+## Verifying an app
+
+The `verify-app` skill runs umbrelOS in Docker, installs an app from the
+working tree, exercises its first-run flow in Chromium, and writes a proof
+screenshot:
+
+```sh
+node skills/verify-app/scripts/verify.mjs doctor
+node skills/verify-app/scripts/verify.mjs run ert11er-youtarr
+```
+
+Each app has a flow in `skills/verify-app/flows/<app-id>.yml`. See
+`skills/verify-app/SKILL.md` for the format and flags.
+
 ---
 
 ```text

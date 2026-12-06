@@ -18,4 +18,4 @@ JSON
 npm install -g playwright@1.63.0 @buildinternet/uploads@0.56.7 >/dev/null
 npx --yes playwright@1.63.0 install --with-deps chromium >/dev/null
 
-node .claude/skills/verify-app/scripts/verify.mjs doctor || true
+node skills/verify-app/scripts/verify.mjs doctor || true
