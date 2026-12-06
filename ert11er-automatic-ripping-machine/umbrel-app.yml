@@ -4,7 +4,7 @@ name: Automatic Ripping Machine (ARM)
 tagline: Fully automated Blu-ray, DVD and audio disc ripping with Python Flask UI
 icon: https://raw.githubusercontent.com/automatic-ripping-machine/automatic-ripping-machine/refs/heads/main/logo.png
 category: media
-version: "1.0.0"
+version: "2.25.0"
 port: 8080
 description: >-
   Automatic Ripping Machine (ARM) rips optical discs (Blu-ray, DVD, CD)
@@ -42,22 +42,21 @@ description: >-
   **Notes:**
 
 
-  - The first account created becomes the admin. Only the admin can manage
-  drive configurations, app updates, and backup/restore functions.
-
-  - Set `ALLOW_REGISTRATION=false` in the app settings to block new sign-ups
-  once your account exists.
+  - ARM creates a default admin account on first boot:
+  username `admin`, password `password`. Change it immediately from the
+  web UI after signing in.
 
   - This app requires one or more optical drives (Blu-ray, DVD, CD) to function.
   Without drives, the app will run but will not detect or rip discs.
 
-  - Configure udev rules for proper disc detection in headless/server environments.
+  - The package passes through `/dev/sr0` through `/dev/sr3` and
+  `/dev/bus/usb`. Add more `/dev/sr*` entries in the compose file if you have
+  additional drives.
 
-  - Always preserve your config volume when upgrading or migrating.
-
-  - Incognito mode is available to hide sensitive data across the UI.
-
-  - This app is designed for server/headless environments with optical drives.
+  - Config files live in the app's `data/config` folder and the ARM home
+  directory (database, media, logs, music and MakeMKV settings) lives in
+  `data/home`. Both are preserved across updates and moved with Umbrel's app
+  data.
 
   - The Docker image `automaticrippingmachine/automatic-ripping-machine` is the
   official container; do not use custom builds without understanding the implications.
@@ -71,7 +70,7 @@ gallery: []
 releaseNotes: ""
 dependencies: []
 path: ""
-defaultUsername: ""
-defaultPassword: ""
+defaultUsername: admin
+defaultPassword: password
 storage:
   dataRoot: data

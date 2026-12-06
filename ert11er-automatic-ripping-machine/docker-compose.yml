@@ -1,39 +1,43 @@
+# renovate: datasource=docker depName=automaticrippingmachine/automatic-ripping-machine
 version: "3.7"
 
 services:
 
-  arm:
-    image: automaticrippingmachine/automatic-ripping-machine:latest
-    container_name: arm
-    restart: unless-stopped
+  app_proxy:
     environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=UTC
-      - MAX_JOBS=4
-      - CONFIG_PASSWORD
-    ports:
-      - 8080:8080"
+      # The format here is: <app-id>_<docker-service-name>_1
+      APP_HOST: ert11er-automatic-ripping-machine_arm_1
+      APP_PORT: 8080
+
+  arm:
+    # Pinned to the upstream 2.25.0 release. The digest is the multi-arch
+    # manifest list, so the same package runs on linux/amd64 and linux/arm64.
+    image: automaticrippingmachine/automatic-ripping-machine:2.25.0@sha256:4c69beb2550da3a92e4b1afeffbed311c992858a664bb3e23095fb273bd0f501
+    restart: on-failure
+    environment:
+      # Umbrel prepares app data as 1000:1000. ARM uses ARM_UID/ARM_GID (not
+      # PUID/PGID) and verifies ownership of /home/arm and /etc/arm/config.
+      - ARM_UID=${ARM_UID:-1000}
+      - ARM_GID=${ARM_GID:-1000}
+      - TZ=${TZ:-UTC}
     volumes:
-      - ${APP_DATA_DIR}/config:/home/arm/config
-      - ${APP_DATA_DIR}/data:/home/arm/data
-      - ${APP_DATA_DIR}/server/images:/home/arm/server/images
-      - ${APP_DATA_DIR}/jobs:/home/arm/jobs
+      # Keep the whole ARM home (database, media, logs, music, MakeMKV
+      # settings) and the editable config inside Umbrel's movable data root.
+      - ${APP_DATA_DIR}/data/home:/home/arm
+      - ${APP_DATA_DIR}/data/config:/etc/arm/config
+      # Pass through USB optical drives in addition to the /dev/sr* devices.
       - /dev/bus/usb:/dev/bus/usb
-    # Devices for optical drives
+    # Devices for optical drives. Add more /dev/sr* entries for extra drives.
     devices:
       - /dev/sr0:/dev/sr0
       - /dev/sr1:/dev/sr1
       - /dev/sr2:/dev/sr2
       - /dev/sr3:/dev/sr3
-    # Health check
+    # The web UI answers on / (login page), so that is a reliable readiness
+    # probe. The old /api/health path does not exist in ARM 2.25.0.
     healthcheck:
-      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--output", "/dev/null", "http://localhost:8080/api/health"]
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/', timeout=5)"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 40s
-
-networks:
-  default:
-    name: arm-network
