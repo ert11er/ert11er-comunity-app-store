@@ -19,10 +19,6 @@ services:
       - ${APP_DATA_DIR}/server/images:/home/arm/server/images
       - ${APP_DATA_DIR}/jobs:/home/arm/jobs
       - /dev/bus/usb:/dev/bus/usb
-    deploy:
-      resources:
-        limits:
-          memory: 2g
     # Devices for optical drives
     devices:
       - /dev/sr0
