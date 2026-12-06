@@ -11,6 +11,7 @@ services:
       - PGID=1000
       - TZ=UTC
       - MAX_JOBS=4
+      - CONFIG_PASSWORD
     ports:
       - "${APP_PROXY_PORT:-8080}:8080"
     volumes:
