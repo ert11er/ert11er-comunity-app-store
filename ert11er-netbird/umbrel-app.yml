@@ -1,14 +1,11 @@
-manifestVersion: 1.1
+manifestVersion: 1
 id: ert11er-netbird
-storage:
-  dataRoot: data
-backupIgnore:
-  - data/caddy/*
-category: networking
 name: NetBird
-version: "0.82.1"
 tagline: Self-hosted WireGuard overlay network with an all-in-one server
 icon: https://raw.githubusercontent.com/netbirdio/netbird/v0.82.1/docs/media/logo.png
+category: Networking
+version: "0.82.1"
+port: 20347
 description: >-
   NetBird builds a private WireGuard mesh between your devices and servers. Peers
   connect directly when the network allows it and fall back to a relay when it
@@ -55,16 +52,19 @@ description: >-
 
 
   - Users, peers, keys and settings are stored in the app's data directory.
-releaseNotes: ""
 developer: NetBird
 website: https://netbird.io/
-dependencies: []
+submitter: ert11er
+submission: https://github.com/ert11er/ert11er-comunity-app-store
 repo: https://github.com/netbirdio/netbird
 support: https://github.com/netbirdio/netbird/issues
-port: 20347
 gallery: []
+releaseNotes: ""
+dependencies: []
 path: ""
 defaultUsername: ""
 defaultPassword: ""
-submitter: ert11er
-submission: https://github.com/ert11er/ert11er-comunity-app-store
+storage:
+  dataRoot: data
+backupIgnore:
+  - data/caddy/*

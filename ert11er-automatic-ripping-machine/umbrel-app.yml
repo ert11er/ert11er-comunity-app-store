@@ -1,60 +1,77 @@
-manifestVersion: 1.1
+manifestVersion: 1
 id: ert11er-automatic-ripping-machine
-storage:
-  dataRoot: data
-category: media
 name: Automatic Ripping Machine (ARM)
-version: "latest"
 tagline: Fully automated Blu-ray, DVD and audio disc ripping with Python Flask UI
 icon: https://raw.githubusercontent.com/automatic-ripping-machine/automatic-ripping-machine/refs/heads/main/logo.png
+category: Media
+version: "1.0.0"
+port: 8080
 description: >-
-  Automatic Ripping Machine (ARM) rips optical discs (Blu-ray, DVD, CD) automatically.
-  Insert a disc, and ARM detects its type, rips it using MakeMKV or HandBrake,
-  transcodes if needed, and sends notifications. Includes a Python Flask UI for
-  interaction, log viewing, and job management.
+  Automatic Ripping Machine (ARM) rips optical discs (Blu-ray, DVD, CD)
+  automatically. Insert a disc, and ARM detects its type, rips it using MakeMKV
+  or HandBrake, transcodes if needed, and sends notifications. Includes a Python
+  Flask UI for interaction, log viewing, and job management.
+
 
   **Getting started:**
+
 
   1. Open ARM from Umbrel and complete the initial setup.
 
   2. Configure your optical drives:
+
      - Ensure drives are properly connected and detected
+
      - The setup will scan for available drives
 
   3. Configure ripping preferences:
+
      - Choose ripper (MakeMKV or HandBrake)
+
      - Set quality/preset settings
+
      - Enable transcoding if desired
 
   4. Configure notifications:
+
      - Set up IFTTT, Pushbullet, Slack, Discord, or other notification channels
 
   5. Insert a disc and wait for automatic detection and ripping.
 
+
   **Notes:**
 
+
   - The first account created becomes the admin. Only the admin can manage
-    drive configurations, app updates, and backup/restore functions.
+  drive configurations, app updates, and backup/restore functions.
+
   - Set `ALLOW_REGISTRATION=false` in the app settings to block new sign-ups
-    once your account exists.
+  once your account exists.
+
   - This app requires one or more optical drives (Blu-ray, DVD, CD) to function.
-    Without drives, the app will run but will not detect or rip discs.
+  Without drives, the app will run but will not detect or rip discs.
+
   - Configure udev rules for proper disc detection in headless/server environments.
+
   - Always preserve your config volume when upgrading or migrating.
+
   - Incognito mode is available to hide sensitive data across the UI.
+
   - This app is designed for server/headless environments with optical drives.
+
   - The Docker image `automaticrippingmachine/automatic-ripping-machine` is the
-    official container; do not use custom builds without understanding the implications.
-releaseNotes: ""
+  official container; do not use custom builds without understanding the implications.
 developer: automatic-ripping-machine
 website: https://b3n.org/automatic-ripping-machine
-dependencies: []
+submitter: ert11er
+submission: https://github.com/ert11er/ert11er-comunity-app-store
 repo: https://github.com/automatic-ripping-machine/automatic-ripping-machine
 support: https://github.com/automatic-ripping-machine/automatic-ripping-machine/issues
-port: 8080
 gallery: []
+releaseNotes: ""
+dependencies: []
 path: ""
 defaultUsername: ""
 defaultPassword: ""
-submitter: ert11er
-submission: https://github.com/ert11er/ert11er-comunity-app-store
+storage:
+  dataRoot: data
