@@ -3,7 +3,7 @@ id: ert11er-netbird
 name: NetBird
 tagline: Self-hosted WireGuard overlay network with an all-in-one server
 icon: https://raw.githubusercontent.com/netbirdio/netbird/v0.82.1/docs/media/logo.png
-category: Networking
+category: networking
 version: "0.82.1"
 port: 20347
 description: >-

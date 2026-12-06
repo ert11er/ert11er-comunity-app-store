@@ -3,7 +3,7 @@ id: ert11er-9drive
 name: 9Drive
 tagline: Connect multiple Google Drive accounts and S3 buckets into one virtual storage dashboard
 icon: https://avatars.githubusercontent.com/u/287358902?s=256
-category: Files
+category: files
 version: "1.0.0"
 port: 5173
 description: >-

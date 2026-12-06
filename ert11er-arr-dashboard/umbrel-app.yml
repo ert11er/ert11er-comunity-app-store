@@ -3,8 +3,8 @@ id: ert11er-arr-dashboard
 name: Arr Dashboard
 tagline: Unified dashboard for managing Sonarr, Radarr, Prowlarr, Lidarr, Readarr, Plex, Tautulli, Jellyfin, Emby, and Seerr instances
 icon: https://raw.githubusercontent.com/Kha-kis/arr-dashboard/refs/heads/main/logo.png
-category: Media
-version: "1.0.0"
+category: media
+version: "2.25.3"
 port: 3000
 description: >-
   Arr Dashboard is a unified dashboard for managing multiple Sonarr, Radarr,
@@ -32,9 +32,6 @@ description: >-
 
   - The first account created becomes the admin. Only the admin can manage
   service connections, app updates, and backup/restore functions.
-
-  - Set `ALLOW_REGISTRATION=false` in the app settings to block new sign-ups
-  once your account exists.
 
   - By default the app uses SQLite storage at `/config/prod.db`. For
   PostgreSQL, set `DATABASE_URL` in the app settings.

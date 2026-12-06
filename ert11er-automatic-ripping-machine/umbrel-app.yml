@@ -3,7 +3,7 @@ id: ert11er-automatic-ripping-machine
 name: Automatic Ripping Machine (ARM)
 tagline: Fully automated Blu-ray, DVD and audio disc ripping with Python Flask UI
 icon: https://raw.githubusercontent.com/automatic-ripping-machine/automatic-ripping-machine/refs/heads/main/logo.png
-category: Media
+category: media
 version: "1.0.0"
 port: 8080
 description: >-

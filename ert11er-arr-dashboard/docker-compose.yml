@@ -3,29 +3,36 @@ version: "3.7"
 
 services:
 
+  app_proxy:
+    environment:
+      # The format here is: <app-id>_<docker-service-name>_1
+      APP_HOST: ert11er-arr-dashboard_arr-dashboard_1
+      APP_PORT: 3000
+
   arr-dashboard:
-    image: khak1s/arr-dashboard:latest
-    container_name: arr-dashboard
+    # Pinned to the upstream 2.25.3 release. The digest is the multi-arch
+    # manifest list, so the same package runs on linux/amd64 and linux/arm64.
+    image: khak1s/arr-dashboard:2.25.3@sha256:df7f1a5ce62a32944f5fc7e93d04c6b828ab317d196634f42204f6674ba77341
     restart: on-failure
     environment:
-      - PUID=${PUID:-911}
-      - PGID=${PGID:-911}
+      # Umbrel prepares app data as 1000:1000; the image drops root privileges
+      # to these IDs after fixing ownership of /config.
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
       - DATABASE_URL=file:/config/prod.db
       - SQLITE_JOURNAL_MODE=preserve
       - SESSION_TTL_HOURS=24
       - SESSION_COOKIE_NAME=arr_session
       - PASSWORD_POLICY=strict
       - API_RATE_LIMIT_MAX=200
-      - API_CORS_ORIGIN=http://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      - API_CORS_ORIGIN=http://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT},https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
       - BACKUP_PASSWORD=${BACKUP_PASSWORD:-}
-      - WEBAUTHN_RP_NAME=Arr\ Dashboard
+      - WEBAUTHN_RP_NAME=Arr Dashboard
       - WEBAUTHN_RP_ID=${DEVICE_DOMAIN_NAME}
       - WEBAUTHN_ORIGIN=http://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
       - APP_URL=http://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
       - LOG_LEVEL=info
       - GITHUB_TOKEN=${GITHUB_TOKEN:-}
-    ports:
-      - "${APP_PROXY_PORT}:3000"
     volumes:
       - ${APP_DATA_DIR}/data/config:/config
     # Let admitted cache transactions finish before the engine escalates.
