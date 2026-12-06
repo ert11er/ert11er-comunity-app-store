@@ -1,0 +1,12 @@
+mcpServers:
+  - id: umbrel-mcp
+    name: Umbrel MCP Server
+    url: http://umbrel.local/mcp
+    authentication:
+      type: bearer
+      token: umbrelmcp_36131bf6033d3bd4c48078f145855dca_e56e57c27c79e38cdf5a96edc4167437ef6d4e5394c2bb08cbb5192ebeb993cf
+    capabilities:
+      - tools
+      - resources
+      - prompts
+    enabled: true
