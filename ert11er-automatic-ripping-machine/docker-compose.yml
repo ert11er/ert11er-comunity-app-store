@@ -10,6 +10,7 @@ services:
       - PUID=1000
       - PGID=1000
       - TZ=UTC
+      - MAX_JOBS=4
     ports:
       - "${APP_PROXY_PORT:-8080}:8080"
     volumes:
@@ -18,10 +19,10 @@ services:
       - ${APP_DATA_DIR}/server/images:/home/arm/server/images
       - ${APP_DATA_DIR}/jobs:/home/arm/jobs
       - /dev/bus/usb:/dev/bus/usb
-    # Optimal concurrency for ripping jobs
-    -omax-jobs=4
-    # Memory limit - ripping and transcoding can be memory intensive
-    mem_limit: 2g
+    deploy:
+      resources:
+        limits:
+          memory: 2g
     # Devices for optical drives
     devices:
       - /dev/sr0
