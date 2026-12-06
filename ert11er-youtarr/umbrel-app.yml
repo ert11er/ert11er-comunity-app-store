@@ -4,7 +4,7 @@ name: Youtarr
 tagline: Self-hosted YouTube downloader that automatically downloads, organizes, and schedules channel content with Plex, Jellyfin, and Emby integration
 icon: https://raw.githubusercontent.com/DialmasterOrg/Youtarr/refs/heads/main/logo.png
 category: media
-version: "1.0.0"
+version: "1.97.2"
 port: 3087
 description: >-
   Youtarr is a self-hosted YouTube downloader, powered by yt-dlp, that
@@ -21,7 +21,7 @@ description: >-
 
   1. Open Youtarr from Umbrel and create an admin account on first run.
 
-  2. Configure your database settings (MariaDB defaults to ./database or a named volume).
+  2. The bundled MariaDB database starts automatically; no setup is needed.
 
   3. Set up your YouTube authentication:
 
@@ -61,9 +61,9 @@ description: >-
   - Set `ALLOW_REGISTRATION=false` in the app settings to block new sign-ups
   once your account exists.
 
-  - By default uses SQLite storage at `/app/config`. For PostgreSQL or MariaDB,
-  configure `DB_HOST`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME` environment
-  variables.
+  - The bundled MariaDB database, `config` (including `secrets.json`), download
+  `jobs`, uploaded `images`, and downloaded videos are all stored under the
+  app's `data` folder, so they survive updates and move with Umbrel's app data.
 
   - Always preserve your config volume when upgrading or migrating. Loss of
   `secrets.json` or database data means settings and API keys cannot be
@@ -76,10 +76,8 @@ description: >-
   - Youtarr runs exclusively via Docker; direct `npm start`/Node deployments are
   unsupported.
 
-  - Database migration guide: Fresh installs use Docker named-volume storage.
-  Existing bind-mounted installs may use `./database`; on virtualized filesystems
-  this can be risky for MariaDB schema migrations. See the documentation for
-  migrating from bind-mount to named volume.
+  - Downloads go to the app's `data/youtube` folder by default. Point your media
+  server (Plex, Jellyfin or Emby) at that folder to see new videos.
 developer: DialmasterOrg
 website: https://youtarr.com
 submitter: ert11er

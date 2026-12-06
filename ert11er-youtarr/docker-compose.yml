@@ -3,10 +3,17 @@ version: "3.7"
 
 services:
 
+  app_proxy:
+    environment:
+      # The format here is: <app-id>_<docker-service-name>_1
+      APP_HOST: ert11er-youtarr_youtarr_1
+      APP_PORT: 3011
+
   youtarr-db:
-    image: mariadb:10.3
-    container_name: youtarr-db
-    restart: unless-stopped
+    # Pinned to the upstream MariaDB 10.3 tag. The digest is the multi-arch
+    # manifest list (amd64 + arm64), matching Youtarr's supported database.
+    image: mariadb:10.3@sha256:4f08c16ef56f0b097139c917e68d60f2c65d9f2b2defb770ee7e4d3a51bb7864
+    restart: on-failure
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-123qweasd}
       MYSQL_DATABASE: ${DB_NAME:-youtarr}
@@ -14,7 +21,7 @@ services:
       MYSQL_CHARSET: utf8mb4
       MYSQL_COLLATION: utf8mb4_unicode_ci
     volumes:
-      - ${APP_DATA_DIR}/database:/var/lib/mysql
+      - ${APP_DATA_DIR}/data/database:/var/lib/mysql
     command: --port=${DB_PORT:-3321} --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --innodb-file-per-table=1 --innodb-large-prefix=ON
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-P", "${DB_PORT:-3321}", "-u", "${DB_USER:-root}", "-p${DB_PASSWORD:-123qweasd}"]
@@ -24,10 +31,13 @@ services:
       start_period: 30s
 
   youtarr:
-    image: ${YOUTARR_IMAGE:-dialmaster/youtarr:latest}
-    container_name: youtarr
-    restart: unless-stopped
-    user: "${YOUTARR_UID:-0}:${YOUTARR_GID:-0}"
+    # Pinned to upstream v1.97.2. The digest is the multi-arch manifest list,
+    # so the same package runs on linux/amd64 and linux/arm64.
+    image: dialmaster/youtarr:v1.97.2@sha256:6467cdd6cfb186a539d2c103bc3c0ab7001550af99319dbca904af2cab5954c5
+    restart: on-failure
+    # Umbrel prepares app data as 1000:1000. Run as that user so downloads and
+    # the config/jobs/DB files stay writable under the app data directory.
+    user: "${YOUTARR_UID:-1000}:${YOUTARR_GID:-1000}"
     depends_on:
       youtarr-db:
         condition: service_healthy
@@ -49,25 +59,19 @@ services:
       LOG_FILE_MAX_SIZE: ${LOG_FILE_MAX_SIZE:-}
       LOG_FILE_MAX_COUNT: ${LOG_FILE_MAX_COUNT:-}
       OUTPUT_DIR_HEALTHCHECK_TIMEOUT: ${OUTPUT_DIR_HEALTHCHECK_TIMEOUT:-}
-      YOUTUBE_OUTPUT_DIR: ${YOUTUBE_OUTPUT_DIR}
+      # Informational only: tells the UI where videos live on the Umbrel host.
+      YOUTUBE_OUTPUT_DIR: ${APP_DATA_DIR}/data/youtube
       LOGGING_UTC: 'true'
-    ports:
-      - "${APP_PROXY_PORT:-3087}:3011"
     volumes:
-      - ${YOUTUBE_OUTPUT_DIR}:/usr/src/app/data
-      - ${APP_DATA_DIR}/server/images:/app/server/images
-      - ${APP_DATA_DIR}/config:/app/config
-      - ${APP_DATA_DIR}/jobs:/app/jobs
+      # Videos, config (incl. secrets.json), download jobs and the uploaded
+      # images all live under Umbrel's movable app data root.
+      - ${APP_DATA_DIR}/data/youtube:/usr/src/app/data
+      - ${APP_DATA_DIR}/data/server/images:/app/server/images
+      - ${APP_DATA_DIR}/data/config:/app/config
+      - ${APP_DATA_DIR}/data/jobs:/app/jobs
     healthcheck:
       test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--output", "/dev/null", "http://localhost:3011/api/health"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 40s
-
-networks:
-  default:
-    name: youtarr-network
-
-volumes:
-  youtarr-db-data:
