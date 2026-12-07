@@ -14,7 +14,9 @@
   "customManagers": [
     {
       "customType": "regex",
-      "fileMatch": ["(^|/)umbrel-app\\.yml$"],
+      "managerFilePatterns": [
+        "/(^|/)umbrel-app\\.yml$/"
+      ],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>.*?) depName=(?<depName>.*?)\\s+version:\\s*\"?(?<currentValue>[^\"\\s]+)\"?"
       ]
