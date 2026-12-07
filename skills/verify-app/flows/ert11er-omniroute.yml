@@ -1,0 +1,10 @@
+# Scaffold flow: proves the app installs and serves its UI.
+# Extend with the real first-run setup once you can run:
+#   node skills/verify-app/scripts/verify.mjs explore ert11er-omniroute --fresh --serve
+# Sign-in uses the per-install password shown on the Umbrel app page
+# (container env APP_PASSWORD, usable as ${env.omniroute.APP_PASSWORD}).
+timeout: 300
+steps:
+  - goto: /
+  - see: OmniRoute
+  - shot: landing

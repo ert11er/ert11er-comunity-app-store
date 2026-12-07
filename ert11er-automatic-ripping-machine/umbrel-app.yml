@@ -1,0 +1,76 @@
+manifestVersion: 1
+id: ert11er-automatic-ripping-machine
+name: Automatic Ripping Machine (ARM)
+tagline: Fully automated Blu-ray, DVD and audio disc ripping with Python Flask UI
+icon: https://raw.githubusercontent.com/automatic-ripping-machine/automatic-ripping-machine/refs/heads/main/logo.png
+category: media
+version: "2.25.0"
+port: 8080
+description: >-
+  Automatic Ripping Machine (ARM) rips optical discs (Blu-ray, DVD, CD)
+  automatically. Insert a disc, and ARM detects its type, rips it using MakeMKV
+  or HandBrake, transcodes if needed, and sends notifications. Includes a Python
+  Flask UI for interaction, log viewing, and job management.
+
+
+  **Getting started:**
+
+
+  1. Open ARM from Umbrel and complete the initial setup.
+
+  2. Configure your optical drives:
+
+     - Ensure drives are properly connected and detected
+
+     - The setup will scan for available drives
+
+  3. Configure ripping preferences:
+
+     - Choose ripper (MakeMKV or HandBrake)
+
+     - Set quality/preset settings
+
+     - Enable transcoding if desired
+
+  4. Configure notifications:
+
+     - Set up IFTTT, Pushbullet, Slack, Discord, or other notification channels
+
+  5. Insert a disc and wait for automatic detection and ripping.
+
+
+  **Notes:**
+
+
+  - ARM creates a default admin account on first boot:
+  username `admin`, password `password`. Change it immediately from the
+  web UI after signing in.
+
+  - This app requires one or more optical drives (Blu-ray, DVD, CD) to function.
+  Without drives, the app will run but will not detect or rip discs.
+
+  - The package passes through `/dev/sr0` through `/dev/sr3` and
+  `/dev/bus/usb`. Add more `/dev/sr*` entries in the compose file if you have
+  additional drives.
+
+  - Config files live in the app's `data/config` folder and the ARM home
+  directory (database, media, logs, music and MakeMKV settings) lives in
+  `data/home`. Both are preserved across updates and moved with Umbrel's app
+  data.
+
+  - The Docker image `automaticrippingmachine/automatic-ripping-machine` is the
+  official container; do not use custom builds without understanding the implications.
+developer: automatic-ripping-machine
+website: https://b3n.org/automatic-ripping-machine
+submitter: ert11er
+submission: https://github.com/ert11er/ert11er-comunity-app-store
+repo: https://github.com/automatic-ripping-machine/automatic-ripping-machine
+support: https://github.com/automatic-ripping-machine/automatic-ripping-machine/issues
+gallery: []
+releaseNotes: ""
+dependencies: []
+path: ""
+defaultUsername: admin
+defaultPassword: password
+storage:
+  dataRoot: data
