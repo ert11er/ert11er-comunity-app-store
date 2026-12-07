@@ -4,7 +4,7 @@ name: Youtarr
 tagline: Self-hosted YouTube downloader that automatically downloads, organizes, and schedules channel content with Plex, Jellyfin, and Emby integration
 icon: https://raw.githubusercontent.com/DialmasterOrg/Youtarr/refs/heads/main/logo.png
 category: media
-version: "1.97.2"
+version: "v1.97.2"
 port: 3087
 description: >-
   Youtarr is a self-hosted YouTube downloader, powered by yt-dlp, that

@@ -5,7 +5,7 @@ version: "3.8.53-web"
 tagline: One OpenAI-compatible endpoint for 380+ AI providers with automatic fallback
 icon: https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.53/public/icon-512.png
 category: ai
-version: "3.8.53"
+version: "3.8.53-web"
 port: 20128
 description: >-
   OmniRoute is a free, open-source AI gateway that routes across 380+ cloud and
