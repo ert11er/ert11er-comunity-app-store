@@ -12,7 +12,7 @@ services:
   youtarr-db:
     # Pinned to the upstream MariaDB 10.3 tag. The digest is the multi-arch
     # manifest list (amd64 + arm64), matching Youtarr's supported database.
-    image: mariadb:10.3@sha256:4f08c16ef56f0b097139c917e68d60f2c65d9f2b2defb770ee7e4d3a51bb7864
+    image: mariadb:13.1@sha256:396c449ce655b679f6abca2ecbcf7c2dfe1df233b3f22d83f2db17d5fcd1006c
     restart: on-failure
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-123qweasd}
