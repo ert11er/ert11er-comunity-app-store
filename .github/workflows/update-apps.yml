@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   update-apps:
@@ -252,14 +253,16 @@ jobs:
                   output.write("changed=false\n")
           PY
 
-      - name: Commit and push updates
+      - name: Create pull request
         if: steps.check.outputs.changed == 'true'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: automated/update-umbrel-apps
+          delete-branch: true
+          title: "Update Umbrel apps to latest releases"
+          commit-message: "Update Umbrel apps to latest releases"
+          body: |
+            Automated update of Umbrel app versions and Docker image digests.
 
-          mapfile -t apps < /tmp/updated-apps.txt
-          git add "${apps[@]}"
-          git diff --cached --quiet && exit 0
-          git commit -m "Update Umbrel apps to latest releases"
-          git push
+            Please review the updated manifests and compose files before merging.
