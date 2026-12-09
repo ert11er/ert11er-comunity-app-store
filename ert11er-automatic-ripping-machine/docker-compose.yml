@@ -12,7 +12,7 @@ services:
   arm:
     # Pinned to the upstream 2.25.0 release. The digest is the multi-arch
     # manifest list, so the same package runs on linux/amd64 and linux/arm64.
-    image: automaticrippingmachine/automatic-ripping-machine:2.25.0@sha256:a9486606e7129e932c64960e814b9092f4e7e78e3ea3c8bae2067e2f927306ad
+    image: automaticrippingmachine/automatic-ripping-machine:2.25.0@sha256:3bc2c43248fa85b1a883a829c5cfe6b85da7ae9a0b932701f604d31922a52cd3
     restart: on-failure
     environment:
       # Umbrel prepares app data as 1000:1000. ARM uses ARM_UID/ARM_GID (not
