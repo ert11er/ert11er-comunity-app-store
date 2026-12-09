@@ -1,80 +1,265 @@
-name: Auto-Update Umbrel App
+name: Auto-Update Umbrel Apps
 
 on:
   schedule:
-    # Runs every 6 hours
-    - cron: '0 0 * * *'
-  workflow_dispatch: # Allows manual triggers from the Actions tab
+    - cron: "0 0 * * *"
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  update-app:
+  update-apps:
     runs-on: ubuntu-latest
-    env:
-      APP_ID: "your-app-id"              # Folder name in your store repo
-      UPSTREAM_REPO: "owner/repo"        # Upstream GitHub repository
-      DOCKER_IMAGE: "owner/image-name"   # Docker Hub / GHCR image path
 
     steps:
       - name: Checkout store repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
-      - name: Check latest upstream release & Docker digest
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Install yq
+        run: |
+          sudo curl -fsSL \
+            https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64 \
+            -o /usr/local/bin/yq
+          sudo chmod +x /usr/local/bin/yq
+
+      - name: Check and update all configured apps
         id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          # 1. Fetch latest release tag from GitHub (strips leading 'v')
-          LATEST_RELEASE=$(curl -fsSL "https://api.github.com/repos/${UPSTREAM_REPO}/releases/latest")
-          NEW_VERSION=$(echo "$LATEST_RELEASE" | jq -r '.tag_name' | sed 's/^v//')
-          
-          # Extract and sanitize release notes (first 500 chars)
-          NOTES=$(echo "$LATEST_RELEASE" | jq -r '.body // "Upstream maintenance release."' | head -c 500)
-          
-          # Read current version from umbrel-app.yml
-          CURRENT_VERSION=$(yq '.version' "${APP_ID}/umbrel-app.yml")
-          
-          echo "Current: $CURRENT_VERSION | Latest: $NEW_VERSION"
-          
-          if [ "$NEW_VERSION" == "null" ] || [ -z "$NEW_VERSION" ] || [ "$NEW_VERSION" == "$CURRENT_VERSION" ]; then
-            echo "updated=false" >> $GITHUB_OUTPUT
-            exit 0
-          fi
+          python3 <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          import urllib.error
+          import urllib.request
+          from pathlib import Path
 
-          # 2. Fetch the new image SHA256 digest using regctl/crane or docker manifest
-          NEW_DIGEST=$(docker buildx imagetools inspect "${DOCKER_IMAGE}:${NEW_VERSION}" --format '{{json .Manifest.Digest}}' | tr -d '"')
-          
-          if [ -z "$NEW_DIGEST" ]; then
-            echo "Docker image for ${NEW_VERSION} not published yet. Skipping."
-            echo "updated=false" >> $GITHUB_OUTPUT
-            exit 0
-          fi
+          apps = [
+              {
+                  "id": "ert11er-arr-dashboard",
+                  "repo": "Kha-kis/arr-dashboard",
+                  "image": "khak1s/arr-dashboard",
+                  "tag_prefix": "",
+                  "tag_suffix": "",
+                  "version_prefix": "",
+                  "version_suffix": "",
+              },
+              {
+                  "id": "ert11er-automatic-ripping-machine",
+                  "repo": "automatic-ripping-machine/automatic-ripping-machine",
+                  "image": "automaticrippingmachine/automatic-ripping-machine",
+                  "tag_prefix": "",
+                  "tag_suffix": "",
+                  "version_prefix": "",
+                  "version_suffix": "",
+              },
+              {
+                  "id": "ert11er-netbird",
+                  "repo": "netbirdio/netbird",
+                  "image": "netbirdio/netbird-server",
+                  "tag_prefix": "",
+                  "tag_suffix": "",
+                  "version_prefix": "",
+                  "version_suffix": "",
+              },
+              {
+                  "id": "ert11er-omniroute",
+                  "repo": "cheaper-inference/OmniRoute",
+                  "image": "diegosouzapw/omniroute",
+                  "tag_prefix": "",
+                  "tag_suffix": "-web",
+                  "version_prefix": "",
+                  "version_suffix": "-web",
+              },
+              {
+                  "id": "ert11er-youtarr",
+                  "repo": "DialmasterOrg/Youtarr",
+                  "image": "dialmaster/youtarr",
+                  "tag_prefix": "v",
+                  "tag_suffix": "",
+                  "version_prefix": "v",
+                  "version_suffix": "",
+              },
+          ]
 
-          echo "updated=true" >> $GITHUB_OUTPUT
-          echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
-          echo "new_digest=$NEW_DIGEST" >> $GITHUB_OUTPUT
-          
-          # Save release notes safely to a temp file
-          echo "$NOTES" > /tmp/release_notes.txt
+          changed_apps = []
+          github_token = os.environ.get("GH_TOKEN", "")
 
-      - name: Update manifests
-        if: steps.check.outputs.updated == 'true'
-        run: |
-          NEW_VERSION="${{ steps.check.outputs.new_version }}"
-          NEW_DIGEST="${{ steps.check.outputs.new_digest }}"
-          
-          # Update version and releaseNotes in umbrel-app.yml
-          yq -i ".version = \"${NEW_VERSION}\"" "${APP_ID}/umbrel-app.yml"
-          NOTES_CONTENT=$(cat /tmp/release_notes.txt) yq -i '.releaseNotes = strenv(NOTES_CONTENT)' "${APP_ID}/umbrel-app.yml"
-          
-          # Update image tag + digest in docker-compose.yml (adjust service key if needed)
-          sed -i "s|${DOCKER_IMAGE}:.*|${DOCKER_IMAGE}:${NEW_VERSION}@${NEW_DIGEST}|g" "${APP_ID}/docker-compose.yml"
+          def read_output(path):
+              result = subprocess.run(
+                  ["yq", ".version", str(path)],
+                  check=True,
+                  text=True,
+                  capture_output=True,
+              )
+              return result.stdout.strip().strip("\"")
 
-      - name: Commit and push changes
-        if: steps.check.outputs.updated == 'true'
+          for app in apps:
+              app_id = app["id"]
+              manifest_path = Path(app_id) / "umbrel-app.yml"
+              compose_path = Path(app_id) / "docker-compose.yml"
+
+              if not manifest_path.is_file():
+                  print(f"[{app_id}] Missing umbrel-app.yml; skipping.")
+                  continue
+
+              if not compose_path.is_file():
+                  print(f"[{app_id}] Missing docker-compose.yml; skipping.")
+                  continue
+
+              headers = {
+                  "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+              }
+              if github_token:
+                  headers["Authorization"] = f"Bearer {github_token}"
+
+              request = urllib.request.Request(
+                  f"https://api.github.com/repos/{app['repo']}/releases/latest",
+                  headers=headers,
+              )
+
+              try:
+                  with urllib.request.urlopen(request, timeout=30) as response:
+                      release = json.load(response)
+              except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as error:
+                  print(
+                      f"[{app_id}] Could not fetch release from "
+                      f"{app['repo']}: {error}; skipping."
+                  )
+                  continue
+
+              release_tag = release.get("tag_name")
+              if not release_tag:
+                  print(f"[{app_id}] No release tag found; skipping.")
+                  continue
+
+              release_version = release_tag.removeprefix("v")
+
+              docker_tag = (
+                  app["tag_prefix"]
+                  + release_version
+                  + app["tag_suffix"]
+              )
+              manifest_version = (
+                  app["version_prefix"]
+                  + release_version
+                  + app["version_suffix"]
+              )
+
+              current_version = read_output(manifest_path)
+              print(
+                  f"[{app_id}] Current: {current_version} | "
+                  f"Latest: {manifest_version} "
+                  f"(Docker tag: {docker_tag})"
+              )
+
+              if manifest_version == current_version:
+                  continue
+
+              image = app["image"]
+              inspect = subprocess.run(
+                  [
+                      "docker",
+                      "buildx",
+                      "imagetools",
+                      "inspect",
+                      f"{image}:{docker_tag}",
+                      "--format",
+                      "{{json .Manifest.Digest}}",
+                  ],
+                  text=True,
+                  capture_output=True,
+              )
+
+              digest = inspect.stdout.strip().strip('"')
+              if (
+                  inspect.returncode != 0
+                  or not re.fullmatch(r"sha256:[0-9a-f]{64}", digest)
+              ):
+                  print(
+                      f"[{app_id}] Image {image}:{docker_tag} "
+                      "is unavailable or has no digest; skipping."
+                  )
+                  continue
+
+              compose_text = compose_path.read_text()
+              escaped_image = re.escape(image)
+              image_pattern = re.compile(
+                  rf"(?m)^(\s*image:\s*{escaped_image}):[^\s#]+"
+              )
+              updated_compose, replacements = image_pattern.subn(
+                  rf"\g<1>:{docker_tag}@{digest}",
+                  compose_text,
+              )
+
+              if replacements != 1:
+                  print(
+                      f"[{app_id}] Expected exactly one image entry for "
+                      f"{image}, found {replacements}; skipping."
+                  )
+                  continue
+
+              compose_path.write_text(updated_compose)
+
+              release_notes = release.get("body") or (
+                  "Upstream maintenance release."
+              )
+              subprocess.run(
+                  [
+                      "yq",
+                      "-i",
+                      (
+                          ".version = strenv(APP_VERSION) "
+                          "| .releaseNotes = strenv(RELEASE_NOTES)"
+                      ),
+                      str(manifest_path),
+                  ],
+                  check=True,
+                  env={
+                      **os.environ,
+                      "APP_VERSION": manifest_version,
+                      "RELEASE_NOTES": release_notes,
+                  },
+              )
+
+              changed_apps.append(app_id)
+              print(
+                  f"[{app_id}] Updated to {manifest_version} "
+                  f"with digest {digest}"
+              )
+
+          if changed_apps:
+              with open(
+                  os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8"
+              ) as output:
+                  output.write("changed=true\n")
+
+              Path("/tmp/updated-apps.txt").write_text(
+                  "\n".join(changed_apps),
+                  encoding="utf-8",
+              )
+          else:
+              with open(
+                  os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8"
+              ) as output:
+                  output.write("changed=false\n")
+          PY
+
+      - name: Commit and push updates
+        if: steps.check.outputs.changed == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "${APP_ID}/"
-          git commit -m "Update ${APP_ID} to ${{ steps.check.outputs.new_version }}"
+
+          mapfile -t apps < /tmp/updated-apps.txt
+          git add "${apps[@]}"
+          git diff --cached --quiet && exit 0
+          git commit -m "Update Umbrel apps to latest releases"
           git push
