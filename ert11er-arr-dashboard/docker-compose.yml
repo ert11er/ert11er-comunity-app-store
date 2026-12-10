@@ -12,7 +12,7 @@ services:
   arr-dashboard:
     # Pinned to the upstream 2.25.3 release. The digest is the multi-arch
     # manifest list, so the same package runs on linux/amd64 and linux/arm64.
-    image: khak1s/arr-dashboard:2.25.3@sha256:df7f1a5ce62a32944f5fc7e93d04c6b828ab317d196634f42204f6674ba77341
+    image: khak1s/arr-dashboard:2.25.4@sha256:db55693b759bfbb7888f0cdff398d2335499be4584594612668167d97f8ec44f
     restart: on-failure
     environment:
       # Umbrel prepares app data as 1000:1000; the image drops root privileges
