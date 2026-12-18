@@ -4,12 +4,10 @@ name: Arr Dashboard
 tagline: Unified dashboard for managing Sonarr, Radarr, Prowlarr, Lidarr, Readarr, Plex, Tautulli, Jellyfin, Emby, and Seerr instances
 icon: https://raw.githubusercontent.com/Kha-kis/arr-dashboard/refs/heads/main/logo.png
 category: media
-version: "2.25.3"
+version: "2.25.4"
 port: 3000
 description: >-
-  Arr Dashboard is a unified dashboard for managing multiple Sonarr, Radarr,
-  Prowlarr, Lidarr, and Readarr instances. Consolidate your media automation
-  management into a single, secure, and powerful interface.
+  Arr Dashboard is a unified dashboard for managing multiple Sonarr, Radarr, Prowlarr, Lidarr, and Readarr instances. Consolidate your media automation management into a single, secure, and powerful interface.
 
 
   **Getting started:**
@@ -17,35 +15,25 @@ description: >-
 
   1. Open Arr Dashboard from Umbrel and create an admin account on first run.
 
-  2. Add your Sonarr, Radarr, Prowlarr, Lidarr, and/or Readarr instances
-  in Settings → Services.
+  2. Add your Sonarr, Radarr, Prowlarr, Lidarr, and/or Readarr instances in Settings → Services.
 
-  3. Optionally connect Plex, Tautulli, Jellyfin, Emby, or Seerr for enhanced
-  features like now playing, watch history, and library enrichment.
+  3. Optionally connect Plex, Tautulli, Jellyfin, Emby, or Seerr for enhanced features like now playing, watch history, and library enrichment.
 
-  4. Start managing your media library, view statistics, calendar, history,
-  and use the discovery and notification features.
+  4. Start managing your media library, view statistics, calendar, history, and use the discovery and notification features.
 
 
   **Notes:**
 
 
-  - The first account created becomes the admin. Only the admin can manage
-  service connections, app updates, and backup/restore functions.
+  - The first account created becomes the admin. Only the admin can manage service connections, app updates, and backup/restore functions.
 
-  - By default the app uses SQLite storage at `/config/prod.db`. For
-  PostgreSQL, set `DATABASE_URL` in the app settings.
+  - By default the app uses SQLite storage at `/config/prod.db`. For PostgreSQL, set `DATABASE_URL` in the app settings.
 
-  - Combined storage (library, history, statistics) across all instances is
-  supported — see the [documentation](https://github.com/Kha-kis/arr-dashboard/wiki)
-  for topology restrictions.
+  - Combined storage (library, history, statistics) across all instances is supported — see the [documentation](https://github.com/Kha-kis/arr-dashboard/wiki) for topology restrictions.
 
-  - Always preserve your `/config` volume when upgrading or migrating. Loss of
-  `secrets.json` means encrypted API keys cannot be decrypted.
+  - Always preserve your `/config` volume when upgrading or migrating. Loss of `secrets.json` means encrypted API keys cannot be decrypted.
 
-  - Incognito mode is available to hide sensitive data (media titles, usernames,
-  server names, URLs) across the entire UI — everything disguises as Linux ISO
-  downloads for safe screenshotting.
+  - Incognito mode is available to hide sensitive data (media titles, usernames, server names, URLs) across the entire UI — everything disguises as Linux ISO downloads for safe screenshotting.
 developer: khak1s
 website: https://github.com/Kha-kis/arr-dashboard
 submitter: ert11er
@@ -53,7 +41,7 @@ submission: https://github.com/ert11er/ert11er-comunity-app-store
 repo: https://github.com/Kha-kis/arr-dashboard
 support: https://github.com/Kha-kis/arr-dashboard/issues
 gallery: []
-releaseNotes: ""
+releaseNotes: "## [2.25.4] — Hunting, database and sign-in maintenance\n\n### Before you upgrade\n\nDocker SQLite still requires an explicit persistent directory mount. Verify an encrypted backup and keep the matching configuration and secrets before upgrading. Stop the old container before starting the new one on the same verified mount. Keep the mount, ownership, journals and coordination files intact.\n\nIf your database is still in the container's writable layer, pause automatic updates and pin the current image. Keep the original container and its data available. Restore an applicable verified backup into a separately enrolled persistent installation before replacing the original. If startup refuses a mount, preserve the source and use the documented recovery route. For rollback, keep the upgraded source intact. Use the previous image to restore a compatible pre-upgrade backup and matching configuration into a separately enrolled persistent installation. [SQLite storage and recovery guide](https://github.com/Kha-kis/arr-dashboard/blob/319df4a47d273e8d15add8106cdea764ccadd2de/docs/SQLITE-STORAGE.md) · [Startup advisory](https://github.com/Kha-kis/arr-dashboard/releases/tag/v2.25.0#sqlite-startup-advisory)\n\n### Hunting\n\n- Resume manual and scheduled Missing searches for finished, wholly wanted standard seasons on Sonarr 5.0.0.3041. Mixed, partly filed, and unverifiable seasons stay deferred. Other paused search modes remain paused. ([#1031](https://github.com/Kha-kis/arr-dashboard/pull/1031))\n- Manual and scheduled runs share a persistent allowance for provider reads and search submissions. ARR checks active queue size and overlapping downloads or imports separately before offering a search. A queue threshold of zero removes the active-count cap. The overlap check still applies. An unconfirmed submission stays on hold. Command acknowledgement confirms receipt. Grabs and imports require separate evidence.\n- Saved progress lets bounded Wanted scans continue across runs. A run only verifies the work it checked. Save Changes now tracks actual edits, and the Reset confirmation describes what happens to history. ([#1009](https://github.com/Kha-kis/arr-dashboard/pull/1009), [#1021](https://github.com/Kha-kis/arr-dashboard/pull/1021))\n\n### Queue Cleaner\n\n- Protect shared Sonarr downloads when one removal could affect another queue item. Use supported queue reads when revalidating Sonarr and Radarr targets, and explain when target identity or safety evidence defers a cleanup. ([#985](https://github.com/Kha-kis/arr-dashboard/pull/985), [#1008](https://github.com/Kha-kis/arr-dashboard/pull/1008), [#1024](https://github.com/Kha-kis/arr-dashboard/pull/1024))\n- Preserve completed Activity results during SQLite contention. Report when cleanup is still settling, show per-run queue timing, and distinguish scheduler setup failures from cleanup failures. ([#995](https://github.com/Kha-kis/arr-dashboard/pull/995), [#1000](https://github.com/Kha-kis/arr-dashboard/pull/1000), [#1026](https://github.com/Kha-kis/arr-dashboard/pull/1026), [#1035](https://github.com/Kha-kis/arr-dashboard/pull/1035))\n- Restore saved auto-import patterns, validate protective settings before cleanup, and make the Safe/Never warning match the actual matching rules. Never keeps precedence when both lists match. ([#1017](https://github.com/Kha-kis/arr-dashboard/pull/1017), [#1020](https://github.com/Kha-kis/arr-dashboard/pull/1020), [#1027](https://github.com/Kha-kis/arr-dashboard/pull/1027))\n\n### Databases and storage\n\n- Preserve verified SQLite storage bindings across remounts in tested local ZFS configurations when the filesystem and file identity checks agree. Startup still refuses unknown or ambiguous storage. Other NAS configurations and full storage rewind remain unverified. [ZFS qualification limits](https://github.com/Kha-kis/arr-dashboard/blob/319df4a47d273e8d15add8106cdea764ccadd2de/docs/SQLITE-STORAGE.md#zfs-qualification) · [#1007](https://github.com/Kha-kis/arr-dashboard/pull/1007)\n- Correct startup validation of supported PostgreSQL 18 and 19 catalogs when NOT NULL constraints appear in the newer catalog format. ([#1002](https://github.com/Kha-kis/arr-dashboard/pull/1002))\n\n### Sign-in and notifications\n\n- Verify the linked OIDC sign-in before relying on it to remove a password or the last passkey. Commit password or passkey removal together with revocation of other sessions. Passkey sign-in checks the credential owner's account before recording use. ([#1044](https://github.com/Kha-kis/arr-dashboard/pull/1044), [#1045](https://github.com/Kha-kis/arr-dashboard/pull/1045), [#1046](https://github.com/Kha-kis/arr-dashboard/pull/1046))\n- Show a Pulse warning while new-device alerts are paused because the 30-day session history could not be verified. Other session monitoring and alerts continue. ([#975](https://github.com/Kha-kis/arr-dashboard/pull/975), [#999](https://github.com/Kha-kis/arr-dashboard/pull/999))\n- Update DOMPurify to 3.5.0 in the web app and API. ([#1022](https://github.com/Kha-kis/arr-dashboard/pull/1022))\n\n### Known limitations\n\n- Broader Hunting scenarios and the reporter's installation in [#1003](https://github.com/Kha-kis/arr-dashboard/issues/1003) still need verification.\n- The SQLite migration report [#934](https://github.com/Kha-kis/arr-dashboard/issues/934) remains open. The original SQLite contention reports [#943](https://github.com/Kha-kis/arr-dashboard/issues/943) and [#949](https://github.com/Kha-kis/arr-dashboard/issues/949), remaining Queue Cleaner deferrals and performance in [#1006](https://github.com/Kha-kis/arr-dashboard/issues/1006), and Plex positive-only history in [#1014](https://github.com/Kha-kis/arr-dashboard/issues/1014) remain open.\n"
 dependencies: []
 path: ""
 defaultUsername: ""
