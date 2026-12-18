@@ -16,7 +16,7 @@ services:
   omniroute:
     # Web image: same gateway plus Chromium/Playwright, needed for the
     # browser-session providers (Gemini Web, Claude Web, and similar).
-    image: diegosouzapw/omniroute:3.8.55-web@sha256:729e040aa194b4435d8dd4130ce6012d65f3b29a106b01b3a0ba16617e2e04a8
+    image: diegosouzapw/omniroute:3.8.55-web@sha256:639ac594fd2f8fe97a05aa8c655031bf13e088c4bb193f4fa33eabf9e702f43b
     restart: on-failure
     init: true
     stop_grace_period: 40s
@@ -48,7 +48,7 @@ services:
       start_period: 45s
 
   redis:
-    image: redis:8.12.2-alpine@sha256:1393c3a0ca1888254b6129002eec13320610ba7ca96932c8681d2ecf0cfd4740
+    image: redis:8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
     restart: on-failure
     command: ["redis-server", "--save", "60", "1", "--loglevel", "warning", "--requirepass", "${APP_SEED}"]
     environment:
