@@ -4,13 +4,10 @@ name: Automatic Ripping Machine (ARM)
 tagline: Fully automated Blu-ray, DVD and audio disc ripping with Python Flask UI
 icon: https://raw.githubusercontent.com/automatic-ripping-machine/automatic-ripping-machine/refs/heads/main/logo.png
 category: media
-version: "26.12"
+version: "2.25.0"
 port: 8080
 description: >-
-  Automatic Ripping Machine (ARM) rips optical discs (Blu-ray, DVD, CD)
-  automatically. Insert a disc, and ARM detects its type, rips it using MakeMKV
-  or HandBrake, transcodes if needed, and sends notifications. Includes a Python
-  Flask UI for interaction, log viewing, and job management.
+  Automatic Ripping Machine (ARM) rips optical discs (Blu-ray, DVD, CD) automatically. Insert a disc, and ARM detects its type, rips it using MakeMKV or HandBrake, transcodes if needed, and sends notifications. Includes a Python Flask UI for interaction, log viewing, and job management.
 
 
   **Getting started:**
@@ -42,24 +39,15 @@ description: >-
   **Notes:**
 
 
-  - ARM creates a default admin account on first boot:
-  username `admin`, password `password`. Change it immediately from the
-  web UI after signing in.
+  - ARM creates a default admin account on first boot: username `admin`, password `password`. Change it immediately from the web UI after signing in.
 
-  - This app requires one or more optical drives (Blu-ray, DVD, CD) to function.
-  Without drives, the app will run but will not detect or rip discs.
+  - This app requires one or more optical drives (Blu-ray, DVD, CD) to function. Without drives, the app will run but will not detect or rip discs.
 
-  - The package passes through `/dev/sr0` through `/dev/sr3` and
-  `/dev/bus/usb`. Add more `/dev/sr*` entries in the compose file if you have
-  additional drives.
+  - The package passes through `/dev/sr0` through `/dev/sr3` and `/dev/bus/usb`. Add more `/dev/sr*` entries in the compose file if you have additional drives.
 
-  - Config files live in the app's `data/config` folder and the ARM home
-  directory (database, media, logs, music and MakeMKV settings) lives in
-  `data/home`. Both are preserved across updates and moved with Umbrel's app
-  data.
+  - Config files live in the app's `data/config` folder and the ARM home directory (database, media, logs, music and MakeMKV settings) lives in `data/home`. Both are preserved across updates and moved with Umbrel's app data.
 
-  - The Docker image `automaticrippingmachine/automatic-ripping-machine` is the
-  official container; do not use custom builds without understanding the implications.
+  - The Docker image `automaticrippingmachine/automatic-ripping-machine` is the official container; do not use custom builds without understanding the implications.
 developer: automatic-ripping-machine
 website: https://b3n.org/automatic-ripping-machine
 submitter: ert11er
@@ -67,7 +55,7 @@ submission: https://github.com/ert11er/ert11er-comunity-app-store
 repo: https://github.com/automatic-ripping-machine/automatic-ripping-machine
 support: https://github.com/automatic-ripping-machine/automatic-ripping-machine/issues
 gallery: []
-releaseNotes: ""
+releaseNotes: "## What's Changed\n* Bump arm-dependencies from `3a04c4d` to `6434891` by @dependabot[bot] in https://github.com/automatic-ripping-machine/automatic-ripping-machine/pull/1841\n* [BUGFIX] Use only the first CD release from MusicBrainz and allow tracks without a length by @pontiadic42 in https://github.com/automatic-ripping-machine/automatic-ripping-machine/pull/1905\n* Bump docker/login-action from 4.6.0 to 4.8.0 by @dependabot[bot] in https://github.com/automatic-ripping-machine/automatic-ripping-machine/pull/1892\n* Bump flake8 from 7.3.0 to 7.5.0 by @dependabot[bot] in https://github.com/automatic-ripping-machine/automatic-ripping-machine/pull/1888\n* Bump github/codeql-action from 4.38.2 to 4.39.4 by @dependabot[bot] in https://github.com/automatic-ripping-machine/automatic-ripping-machine/pull/1915\n* Revert \"Bump flake8 from 7.3.0 to 7.5.0\" by @1337-server in https://github.com/automatic-ripping-machine/automatic-ripping-machine/pull/1916\n* [BUGFIX] Use the real UI address in the test notification by @ecatuogno1 in https://github.com/automatic-ripping-machine/automatic-ripping-machine/pull/1852\n* [FEATURE] History page: status filter, sort order and per-page menu by @bluntforcefive in https://github.com/automatic-ripping-machine/automatic-ripping-machine/pull/1913\n\n## New Contributors\n* @pontiadic42 made their first contribution in https://github.com/automatic-ripping-machine/automatic-ripping-machine/pull/1905\n* @ecatuogno1 made their first contribution in https://github.com/automatic-ripping-machine/automatic-ripping-machine/pull/1852\n* @bluntforcefive made their first contribution in https://github.com/automatic-ripping-machine/automatic-ripping-machine/pull/1913\n\n**Full Changelog**: https://github.com/automatic-ripping-machine/automatic-ripping-machine/compare/2.24.4...2.25.0"
 dependencies: []
 path: ""
 defaultUsername: admin
