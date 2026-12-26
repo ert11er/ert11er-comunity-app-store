@@ -3,11 +3,11 @@ version: "3.7"
 services:
   app_proxy:
     environment:
-      APP_HOST: benim-magazam-openlist_server_1
+      APP_HOST: ert11er-openlist_server_1
       APP_PORT: 5244
 
   server:
-    image: openlistteam/openlist:latest
+    image: openlistteam/openlist:latest@sha256:BURAYA_64_KARAKTERLIK_SHA256_DEGERINI_YAZIN
     user: "0:0"
     restart: on-failure
     volumes:
