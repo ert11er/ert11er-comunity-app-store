@@ -16,7 +16,7 @@ services:
   omniroute:
     # Web image: same gateway plus Chromium/Playwright, needed for the
     # browser-session providers (Gemini Web, Claude Web, and similar).
-    image: diegosouzapw/omniroute:3.8.55-web@sha256:961a20979313aec1e1151891f4f6330127be953c06c8491e07e8f87242b7e5f2
+    image: diegosouzapw/omniroute:3.8.56-web@sha256:1d84d4213c62cdea94b0beba510ea2c1655195d1c039719bc1ea8766a49432ab
     restart: on-failure
     init: true
     stop_grace_period: 40s
