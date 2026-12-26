@@ -7,7 +7,7 @@ services:
       APP_PORT: 5244
 
   server:
-    image: openlistteam/openlist:latest@sha256:BURAYA_64_KARAKTERLIK_SHA256_DEGERINI_YAZIN
+    image: openlistteam/openlist:latest@sha256:a014c4d7c9ea4960a57eb22d0541c1753d141016846e8e0f67f3547d573d4547
     user: "0:0"
     restart: on-failure
     volumes:
