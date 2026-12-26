@@ -1,5 +1,5 @@
 manifestVersion: 1
-id: benim-magazam-openlist
+id: ert11er-openlist
 category: files
 name: OpenList
 version: "latest"
@@ -18,8 +18,11 @@ gallery: []
 path: ""
 defaultUsername: "admin"
 defaultPassword: ""
+icon: https://githubusercontent.com
+storage:
+  dataRoot: data
 releaseNotes: >-
   İlk kurulum sonrasında ilk yönetici şifresini görmek için 
   SSH üzerinden konteyner loglarını kontrol edin.
-submitter: Community
+submitter: ert11er
 submission: https://github.com
