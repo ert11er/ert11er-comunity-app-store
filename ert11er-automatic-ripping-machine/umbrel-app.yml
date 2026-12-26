@@ -43,7 +43,7 @@ description: >-
 
   - This app requires one or more optical drives (Blu-ray, DVD, CD) to function. Without drives, the app will run but will not detect or rip discs.
 
-  - The package passes through `/dev/sr0` through `/dev/sr3` and `/dev/bus/usb`. Add more `/dev/sr*` entries in the compose file if you have additional drives.
+  - The package passes through `/dev/sr0` and `/dev/bus/usb`. Add more `/dev/sr*` entries in the compose file if you have additional drives — Docker refuses to start the container when a listed device does not exist on the host.
 
   - Config files live in the app's `data/config` folder and the ARM home directory (database, media, logs, music and MakeMKV settings) lives in `data/home`. Both are preserved across updates and moved with Umbrel's app data.
 

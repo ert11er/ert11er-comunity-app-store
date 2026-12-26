@@ -27,12 +27,11 @@ services:
       - ${APP_DATA_DIR}/data/config:/etc/arm/config
       # Pass through USB optical drives in addition to the /dev/sr* devices.
       - /dev/bus/usb:/dev/bus/usb
-    # Devices for optical drives. Add more /dev/sr* entries for extra drives.
+    # Only /dev/sr0: Docker aborts the whole container start when a listed
+    # device does not exist on the host, so speculative sr1-sr3 entries broke
+    # hosts with a single drive. Add more /dev/sr* entries for extra drives.
     devices:
       - /dev/sr0:/dev/sr0
-      - /dev/sr1:/dev/sr1
-      - /dev/sr2:/dev/sr2
-      - /dev/sr3:/dev/sr3
     # The web UI answers on / (login page), so that is a reliable readiness
     # probe. The old /api/health path does not exist in ARM 2.25.0.
     healthcheck:
