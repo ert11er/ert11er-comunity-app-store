@@ -2,7 +2,7 @@ manifestVersion: 1
 id: ert11er-openlist
 category: files
 name: OpenList
-version: "latest"
+version: "v4.2.10"
 tagline: Tüm bulut ve yerel depolama alanlarınızı tek arayüzde yönetin
 description: >-
   OpenList, yerel disklerinizi ve çeşitli bulut depolama servislerini 
