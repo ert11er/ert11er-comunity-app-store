@@ -1,0 +1,19 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: benim-magazam-openlist_server_1
+      APP_PORT: 5244
+
+  server:
+    image: openlistteam/openlist:latest
+    user: "0:0"
+    restart: on-failure
+    volumes:
+      - ${APP_DATA_DIR}/data:/opt/openlist/data
+      - ${UMBREL_ROOT}/home:/mnt/umbrel-home
+      - /mnt:/mnt/external-disks
+    environment:
+      UMASK: "022"
+      TZ: "Europe/Istanbul"
