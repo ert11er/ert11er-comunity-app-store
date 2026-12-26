@@ -1,0 +1,25 @@
+manifestVersion: 1
+id: benim-magazam-openlist
+category: files
+name: OpenList
+version: "latest"
+tagline: Tüm bulut ve yerel depolama alanlarınızı tek arayüzde yönetin
+description: >-
+  OpenList, yerel disklerinizi ve çeşitli bulut depolama servislerini 
+  (Google Drive, OneDrive, WebDAV, S3, Telegram vb.) tek bir web arayüzü 
+  veya WebDAV üzerinden yönetmenizi sağlayan açık kaynaklı dosya listeleme aracıdır.
+developer: OpenList Team
+website: https://github.com
+dependencies: []
+repo: https://github.com
+support: https://github.com
+port: 5244
+gallery: []
+path: ""
+defaultUsername: "admin"
+defaultPassword: ""
+releaseNotes: >-
+  İlk kurulum sonrasında ilk yönetici şifresini görmek için 
+  SSH üzerinden konteyner loglarını kontrol edin.
+submitter: Community
+submission: https://github.com
