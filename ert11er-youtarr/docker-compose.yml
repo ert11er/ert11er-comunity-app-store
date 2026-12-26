@@ -10,7 +10,7 @@ services:
       APP_PORT: 3011
 
   youtarr-db:
-    # Pinned to the upstream MariaDB 10.3 tag. The digest is the multi-arch
+    # Pinned to the upstream MariaDB 13.1 tag. The digest is the multi-arch
     # manifest list (amd64 + arm64), matching Youtarr's supported database.
     image: mariadb:13.1@sha256:396c449ce655b679f6abca2ecbcf7c2dfe1df233b3f22d83f2db17d5fcd1006c
     restart: on-failure
@@ -22,9 +22,12 @@ services:
       MYSQL_COLLATION: utf8mb4_unicode_ci
     volumes:
       - ${APP_DATA_DIR}/data/database:/var/lib/mysql
-    command: --port=${DB_PORT:-3321} --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --innodb-file-per-table=1 --innodb-large-prefix=ON
+    # No --innodb-large-prefix: the variable was removed from MariaDB 13 and
+    # mariadbd exits on unknown variables, which made the healthcheck fail.
+    command: --port=${DB_PORT:-3321} --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --innodb-file-per-table=1
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-P", "${DB_PORT:-3321}", "-u", "${DB_USER:-root}", "-p${DB_PASSWORD:-123qweasd}"]
+      # Image-native check (mysqladmin is not guaranteed in MariaDB 13 images).
+      test: ["CMD", "healthcheck.sh", "--connect"]
       interval: 10s
       timeout: 5s
       retries: 5
