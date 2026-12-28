@@ -1,0 +1,224 @@
+version: "3.7"
+
+x-app-env: &app-env
+  REDCELL_RUN_MODE: live
+  REDCELL_ENV: production
+  REDCELL_DATABASE_URL: postgresql+asyncpg://redcell:${POSTGRES_PASSWORD}@ert11er-redcell_postgres_1:5432/redcell
+  REDCELL_REDIS_URL: redis://:${APP_SEED}@ert11er-redcell_redis_1:6379/0
+  REDCELL_REDIS_CONNECT_ATTEMPTS: "10"
+  REDCELL_REDIS_CONNECT_DELAY: "1.0"
+  REDCELL_S3_ENDPOINT: http://ert11er-redcell_seaweedfs_1:8333
+  REDCELL_S3_REGION: us-east-1
+  REDCELL_SECRET_KEY: ${REDCELL_SECRET_KEY}
+  REDCELL_JWT_SECRET: ${REDCELL_JWT_SECRET}
+  REDCELL_S3_ACCESS_KEY: ${REDCELL_S3_ACCESS_KEY}
+  REDCELL_S3_SECRET_KEY: ${REDCELL_S3_SECRET_KEY}
+  REDCELL_ADMIN_USERNAME: admin
+  REDCELL_ADMIN_PASSWORD: ${APP_PASSWORD}
+  REDCELL_COOKIE_SECURE: "false"
+  REDCELL_CORS_ORIGINS: http://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT},https://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+  # Disable REDCELL's Docker Compose self-updater: updates come from the store.
+  REDCELL_COMPOSE_DIR: ""
+  REDCELL_KNOWN_HOSTS: /var/lib/redcell/known_hosts
+  REDCELL_CALLBACK_HOST: ${REDCELL_CALLBACK_HOST}
+  REDCELL_CALLBACK_PORT_MIN: "4444"
+  REDCELL_CALLBACK_PORT_MAX: "4464"
+  REDCELL_DEFAULT_PLUGINS: martian56/redcell-skills
+  TZ: ${TZ:-UTC}
+
+services:
+
+  app_proxy:
+    environment:
+      # Umbrel's gateway routes here; Caddy fans out to api/web.
+      APP_HOST: ert11er-redcell_caddy_1
+      APP_PORT: 80
+
+  caddy:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: on-failure
+    volumes:
+      # Rendered from Caddyfile.template by umbrelOS before the app starts.
+      - ${APP_DATA_DIR}/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${APP_DATA_DIR}/data/caddy:/data
+      - ${APP_DATA_DIR}/data/caddy_config:/config
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:80/']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    depends_on:
+      web:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+
+  web:
+    # NOTE: upstream publishes redcell-web for linux/amd64 only.
+    image: ghcr.io/martian56/redcell-web:0.22.2@sha256:e641de4a277cc8ed43a34d5a51e66b7faec5bbee1841b835595e80c1f7bf0139
+    restart: on-failure
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:80/']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    depends_on:
+      api:
+        condition: service_healthy
+
+  api:
+    # NOTE: upstream publishes redcell-api for linux/amd64 only.
+    image: ghcr.io/martian56/redcell-api:0.22.2@sha256:afc2304ae031390001a639e43f3fd3f8d6c2f96ff35d4df70aa5df6898f33128
+    restart: on-failure
+    environment: *app-env
+    volumes:
+      # REDCELL's LocalDockerBackend shells out to `docker` to run Kali tool
+      # containers (with --network host on the daemon host). Hardcoded socket
+      # path in upstream capabilities/kali code.
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${APP_DATA_DIR}/data/app:/var/lib/redcell
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    healthcheck:
+      test: ['CMD', 'python', '-c', "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=4).read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    # NOTE: upstream publishes redcell-worker for linux/amd64 only.
+    image: ghcr.io/martian56/redcell-worker:0.22.2@sha256:c00e7e77486e3e33a4fab2d0108f8a5793f72ddd046290091aa5e25e6040a5f6
+    restart: on-failure
+    environment: *app-env
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${APP_DATA_DIR}/data/app:/var/lib/redcell
+    # Reverse-shell catcher listeners bind 0.0.0.0 inside the worker container
+    # on REDCELL_CALLBACK_PORT_MIN..MAX. Mirrors upstream docker-compose.catch.yml
+    # (the only way targets outside Docker can reach the catcher directly).
+    ports:
+      - "4444-4464:4444-4464"
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    healthcheck:
+      test: ['CMD', 'python', '-c', 'import worker.settings']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  migrate:
+    image: ghcr.io/martian56/redcell-api:0.22.2@sha256:afc2304ae031390001a639e43f3fd3f8d6c2f96ff35d4df70aa5df6898f33128
+    restart: on-failure
+    environment: *app-env
+    volumes:
+      - ${APP_DATA_DIR}/data/app:/var/lib/redcell
+    # `rc seed` is idempotent (creates admin only if missing, seeds providers and
+    # buckets). After seeding, replace the upstream `:latest` default runtime tool
+    # images with the versions from the v0.22.2 release table, but only while the
+    # stored value is still `:latest` so user changes in Settings are preserved.
+    entrypoint: ['sh', '-c']
+    command:
+      - |
+        set -e
+        rc db upgrade
+        rc seed
+        python - <<'PY'
+        import asyncio
+        from redcell_core.db import session_scope
+        from redcell_core.repositories import settings as settings_repo
+
+        async def pin_default_tool_images():
+            async with session_scope() as session:
+                row = await settings_repo.get(session)
+                execution = dict(row.execution or {})
+                updates = {}
+                if execution.get("docker_image") == "ghcr.io/martian56/redcell-kali:latest":
+                    updates["docker_image"] = "ghcr.io/martian56/redcell-kali:1.3.0"
+                if execution.get("mobile_docker_image") == "ghcr.io/martian56/redcell-mobile:latest":
+                    updates["mobile_docker_image"] = "ghcr.io/martian56/redcell-mobile:1.1.0"
+                if updates:
+                    row.execution = {**execution, **updates}
+
+        asyncio.run(pin_default_tool_images())
+        PY
+    depends_on:
+      postgres:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_healthy
+
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg16@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f
+    restart: on-failure
+    environment:
+      POSTGRES_USER: redcell
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: redcell
+      TZ: ${TZ:-UTC}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U redcell -d redcell']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  redis:
+    image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    restart: on-failure
+    # Require auth even though the port is not published: every container of every
+    # Umbrel app shares umbrel_main_network.
+    command: ['redis-server', '--appendonly', 'yes', '--loglevel', 'warning', '--requirepass', '${APP_SEED}']
+    environment:
+      # redis-cli reads this for the healthcheck without putting the password
+      # in the healthcheck command itself.
+      REDISCLI_AUTH: ${APP_SEED}
+    volumes:
+      - ${APP_DATA_DIR}/data/redis:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:3.97@sha256:bb05d66d2963b1cc48073190781c3dd29e2c4c88a2ae2986bf58e38c86d89c6e
+    restart: on-failure
+    entrypoint: ['sh', '-c']
+    command:
+      - >-
+        for f in /data/*.dat; do [ -f "$$f" ] && truncate -s "$$(stat -c %s "$$f")" "$$f"; done;
+        exec /entrypoint.sh server -s3 -s3.config=/run/redcell/s3.json -dir=/data -master.volumePreallocate=false
+    volumes:
+      - ${APP_DATA_DIR}/data/seaweedfs:/data
+      # Rendered from s3.json.template by umbrelOS before the app starts.
+      - ${APP_DATA_DIR}/s3.json:/run/redcell/s3.json:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:8333/healthz || exit 1']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s

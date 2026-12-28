@@ -1,0 +1,73 @@
+manifestVersion: 1
+id: ert11er-redcell
+name: REDCELL
+# renovate: datasource=docker depName=ghcr.io/martian56/redcell-api
+version: "0.22.2"
+tagline: AI-driven red-team and penetration testing orchestration platform
+icon: https://raw.githubusercontent.com/martian56/redcell/v0.22.2/apps/web/public/pwa-512x512.png
+category: ai
+port: 20580
+description: >-
+  REDCELL is a self-hosted AI red-team and penetration testing platform that orchestrates LLM-driven multi-agent sessions with scope and rules-of-engagement guardrails, Kali tool execution, a live operator console, playbooks, reverse-shell catching, and reporting. Use it only against systems you are authorized to test.
+
+
+  **Getting started:**
+
+
+  1. Open REDCELL and sign in with username `admin` and the password shown on the Umbrel app page. If you change the password inside REDCELL, that new password persists across restarts and store updates.
+
+  2. Add at least one LLM provider API key in **Settings** before launching agent runs. LLM usage is billed by your provider under your own API key.
+
+  3. Define a session scope/targets and start from a playbook or the operator chat. Findings, files, and engagement history are stored on your Umbrel.
+
+
+  **Highlights:**
+
+
+  - Multi-agent planning and execution with scope enforcement, approvals, and live console streaming
+
+  - Isolated Kali tool containers spawned per run through Docker, plus optional mobile testing tooling
+
+  - Built-in reverse-shell catcher, file/artifact storage, and report generation
+
+  - Bundled PostgreSQL (pgvector), Redis, and SeaweedFS S3 — no external services required
+
+
+  **Requirements and packaging notes (please read):**
+
+
+  - **CPU architecture: linux/amd64 only.** Upstream publishes `redcell-api`, `redcell-worker`, `redcell-web`, `redcell-kali`, and `redcell-mobile` for `linux/amd64` only. This package will not run on arm64 Umbrel devices.
+
+  - **Docker socket mount (required by REDCELL):** the `api` and `worker` containers mount `/var/run/docker.sock` so REDCELL's `LocalDockerBackend` can pull and manage Kali tool containers on the host Docker daemon (using `--network host` on the host network namespace, or `NET_ADMIN`/`/dev/net/tun` when a VPN profile is enabled). This grants containers host-level Docker control — install only on a trusted machine.
+
+  - **Published TCP ports 4444–4464 (worker):** REDCELL's reverse-shell catcher opens TCP listeners inside the `worker` container on ports 4444–4464 (`REDCELL_CALLBACK_PORT_MIN`–`MAX`). Those ports are published on the host, matching upstream's `docker-compose.catch.yml`, and `REDCELL_CALLBACK_HOST` is set to the host's primary IPv4 address (falling back to the `.local` hostname) so targets can reach the catcher. If 4444–4464 conflict on your host or you prefer not to expose them, close the range and use REDCELL's ngrok tunnel option in Settings instead.
+
+  - **First-run image pulls and disk/RAM:** on the first agent execution REDCELL pulls the Kali tool image (`ghcr.io/martian56/redcell-kali:1.3.0`, several GB); mobile tooling pulls `ghcr.io/martian56/redcell-mobile:1.1.0` if used. Default tool images are pinned to the versions from the v0.22.2 release (`1.3.0` Kali, `1.1.0` mobile) instead of `latest`, and only while left at their defaults. At least 4 GB RAM is recommended for the stack; allow 8 GB+ for heavy concurrent runs and keep 15+ GB free disk for images and data.
+
+  - **In-app updater disabled:** REDCELL's built-in Docker Compose updater is intentionally disabled (`REDCELL_COMPOSE_DIR` empty) because Umbrel manages containers. Updates are delivered through this app store.
+
+  - **Access and network:** Umbrel's `app_proxy` authenticates web traffic and forwards to Caddy, which routes `/api/*` (including WebSockets) to the API and everything else to the web UI over plain HTTP (`REDCELL_COOKIE_SECURE` disabled). Postgres, Redis (password-protected), SeaweedFS, API, and web ports are not published directly to the host.
+developer: martian56
+website: https://github.com/martian56/redcell
+submitter: ert11er
+submission: https://github.com/ert11er/ert11er-comunity-app-store
+repo: https://github.com/martian56/redcell
+support: https://github.com/martian56/redcell/issues
+gallery:
+  - https://raw.githubusercontent.com/martian56/redcell/v0.22.2/images/overview.png
+  - https://raw.githubusercontent.com/martian56/redcell/v0.22.2/images/chat.png
+  - https://raw.githubusercontent.com/martian56/redcell/v0.22.2/images/console.png
+  - https://raw.githubusercontent.com/martian56/redcell/v0.22.2/images/playbooks.png
+releaseNotes: >-
+  Initial ert11er packaging of REDCELL 0.22.2 (Kali 1.3.0, mobile 1.1.0). Upstream v0.22.2 includes web load-failure retry (#741), lesson scrubber fixes (#742), and updater service refresh (#744); the in-app updater itself is disabled on Umbrel and updates ship via the store.
+dependencies: []
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+storage:
+  dataRoot: data
+backupIgnore:
+  - data/redis/*
+  - data/caddy/*
+  - data/caddy_config/*

@@ -9,6 +9,14 @@
       "matchManagers": ["docker-compose", "custom.regex"],
       "groupName": "Umbrel App Updates",
       "automerge": true
+    },
+    {
+      "matchPackageNames": [
+        "ghcr.io/martian56/redcell-api",
+        "ghcr.io/martian56/redcell-web",
+        "ghcr.io/martian56/redcell-worker"
+      ],
+      "commitMessageTopic": "REDCELL"
     }
   ],
   "customManagers": [

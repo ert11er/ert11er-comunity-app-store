@@ -13,6 +13,7 @@ Current apps:
 | Arr Dashboard | `ert11er-arr-dashboard` | `media` |
 | Youtarr | `ert11er-youtarr` | `media` |
 | Automatic Ripping Machine (ARM) | `ert11er-automatic-ripping-machine` | `media` |
+| REDCELL | `ert11er-redcell` | `ai` |
 
 ## Adding or updating an app
 
