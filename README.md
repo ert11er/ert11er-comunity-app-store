@@ -91,6 +91,47 @@ through optical drives (`/dev/sr0`–`/dev/sr3`, `/dev/bus/usb`). Requires one o
 more optical drives (Blu-ray, DVD, CD) to function. The default admin login is
 `admin` / `password`; change it after first sign-in.
 
+### REDCELL
+
+[REDCELL](https://github.com/martian56/redcell) is a self-hosted AI red-team and
+penetration testing platform: LLM-driven multi-agent runs with scope guardrails,
+Kali tool execution in Docker, a live operator console, playbooks, a
+reverse-shell catcher, and reporting.
+
+- App ID: `ert11er-redcell`
+- Upstream version: `0.22.2` (Kali `1.3.0`, mobile `1.1.0`)
+- Opens at: `http://umbrel.local:20580`
+- Architecture: `linux/amd64` only (upstream publishes no arm64 REDCELL images)
+- RAM: 4 GB minimum, 8 GB+ recommended for concurrent runs; 15+ GB free disk
+
+Sign in as `admin` with the password shown on the Umbrel app page, then add an
+LLM provider API key in Settings. Password changes made inside REDCELL survive
+updates; the built-in Docker Compose self-updater is disabled so updates ship
+through the store.
+
+The package runs the pinned `redcell-api`, `redcell-worker`, and `redcell-web`
+`0.22.2` images behind a Caddy front proxy and `app_proxy`, plus pinned
+PostgreSQL/pgvector, password-protected Redis, and SeaweedFS S3 (none of those
+ports published to the host). Secrets are derived per install from the Umbrel
+seed; default tool images are pinned to `1.3.0`/`1.1.0` instead of `latest`
+while still on their defaults.
+
+Intentional deviations from the web-only proxy baseline, all justified by
+upstream architecture:
+
+- `/var/run/docker.sock` is mounted into `api` and `worker`: REDCELL's
+  `LocalDockerBackend` shells out to `docker` to spawn Kali containers on
+  `--network host` on the host daemon. This is inherent to REDCELL (its code
+  hardcodes `/var/run/docker.sock`).
+- `worker` publishes TCP `4444-4464:4444-4464` for reverse-shell catcher
+  listeners that bind inside `worker` (mirrors upstream
+  `docker-compose.catch.yml`); `REDCELL_CALLBACK_HOST` is set to the host's
+  primary IPv4 address (fallback `DEVICE_DOMAIN_NAME`). Users behind NAT or
+  wanting fewer open ports can use REDCELL's ngrok tunnel option instead.
+
+The `skills/verify-app/flows/ert11er-redcell.yml` flow is currently a scaffold
+(sign-in screen only) and has not yet been run on a test umbrelOS host.
+
 ## Repository checks
 
 This store has its own validator for the packaging rules (see `agents.md`):
@@ -127,5 +168,6 @@ Each app has a flow in `skills/verify-app/flows/<app-id>.yml`. See
   ert11er-arr-dashboard/      # Unified *arr dashboard (port 3000)
   ert11er-youtarr/            # YouTube downloader (port 3087)
   ert11er-automatic-ripping-machine/  # Disc ripping (port 8080)
+  ert11er-redcell/            # AI red-team orchestration (port 20580; TCP 4444-4464 callbacks; amd64 only)
 umbrel-app-store.yml        # store metadata
 ```
