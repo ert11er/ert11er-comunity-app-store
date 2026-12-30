@@ -170,7 +170,7 @@ services:
         condition: service_healthy
 
   postgres:
-    image: pgvector/pgvector:0.8.7-pg16@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f
+    image: pgvector/pgvector:1.0.0-pg16@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
     restart: on-failure
     environment:
       POSTGRES_USER: redcell
@@ -187,7 +187,7 @@ services:
       start_period: 10s
 
   redis:
-    image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    image: redis:8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
     restart: on-failure
     # Require auth even though the port is not published: every container of every
     # Umbrel app shares umbrel_main_network.
@@ -205,7 +205,7 @@ services:
       retries: 10
 
   seaweedfs:
-    image: chrislusf/seaweedfs:3.97@sha256:bb05d66d2963b1cc48073190781c3dd29e2c4c88a2ae2986bf58e38c86d89c6e
+    image: chrislusf/seaweedfs:4.59@sha256:99e4fa17c0e5e449e75faa67957a6216b4c342f9c5ab868474c25d5f028c3aef
     restart: on-failure
     entrypoint: ['sh', '-c']
     command:
