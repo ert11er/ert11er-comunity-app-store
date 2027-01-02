@@ -36,7 +36,7 @@ services:
   youtarr:
     # Pinned to upstream v1.97.2. The digest is the multi-arch manifest list,
     # so the same package runs on linux/amd64 and linux/arm64.
-    image: dialmaster/youtarr:v1.97.2@sha256:6467cdd6cfb186a539d2c103bc3c0ab7001550af99319dbca904af2cab5954c5
+    image: dialmaster/youtarr:v1.98.0@sha256:c52d26660fbc256658f0bf7bf2febe2803f7fe43dc4f151681d4b362905a7676
     restart: on-failure
     # Umbrel prepares app data as 1000:1000. Run as that user so downloads and
     # the config/jobs/DB files stay writable under the app data directory.
