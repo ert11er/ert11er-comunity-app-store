@@ -2,7 +2,7 @@ manifestVersion: 1
 id: ert11er-redcell
 name: REDCELL
 # renovate: datasource=docker depName=ghcr.io/martian56/redcell-api
-version: "0.22.2"
+version: "0.23.0"
 tagline: AI-driven red-team and penetration testing orchestration platform
 icon: https://raw.githubusercontent.com/martian56/redcell/v0.22.2/apps/web/public/pwa-512x512.png
 category: ai

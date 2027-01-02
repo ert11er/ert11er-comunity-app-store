@@ -56,7 +56,7 @@ services:
 
   web:
     # NOTE: upstream publishes redcell-web for linux/amd64 only.
-    image: ghcr.io/martian56/redcell-web:0.22.2@sha256:e641de4a277cc8ed43a34d5a51e66b7faec5bbee1841b835595e80c1f7bf0139
+    image: ghcr.io/martian56/redcell-web:0.23.0@sha256:47150c335d630908fd78567e0d2d2aee603e5b2ffae2549f10de60c2126eac35
     restart: on-failure
     healthcheck:
       test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:80/']
@@ -70,7 +70,7 @@ services:
 
   api:
     # NOTE: upstream publishes redcell-api for linux/amd64 only.
-    image: ghcr.io/martian56/redcell-api:0.22.2@sha256:afc2304ae031390001a639e43f3fd3f8d6c2f96ff35d4df70aa5df6898f33128
+    image: ghcr.io/martian56/redcell-api:0.23.0@sha256:25ac9be1fca87c9bb160d8b9b6cb5b0450a2861a7ba185308d829ec6f338fe11
     restart: on-failure
     environment: *app-env
     volumes:
@@ -99,7 +99,7 @@ services:
 
   worker:
     # NOTE: upstream publishes redcell-worker for linux/amd64 only.
-    image: ghcr.io/martian56/redcell-worker:0.22.2@sha256:c00e7e77486e3e33a4fab2d0108f8a5793f72ddd046290091aa5e25e6040a5f6
+    image: ghcr.io/martian56/redcell-worker:0.23.0@sha256:98cf46904aa9d3c18d0828d485cc9518bfa06dcfa22cc5999ac4b84e8560c832
     restart: on-failure
     environment: *app-env
     volumes:
@@ -129,7 +129,7 @@ services:
         condition: service_completed_successfully
 
   migrate:
-    image: ghcr.io/martian56/redcell-api:0.22.2@sha256:afc2304ae031390001a639e43f3fd3f8d6c2f96ff35d4df70aa5df6898f33128
+    image: ghcr.io/martian56/redcell-api:0.23.0@sha256:25ac9be1fca87c9bb160d8b9b6cb5b0450a2861a7ba185308d829ec6f338fe11
     restart: on-failure
     environment: *app-env
     volumes:
@@ -205,7 +205,7 @@ services:
       retries: 10
 
   seaweedfs:
-    image: chrislusf/seaweedfs:4.59@sha256:99e4fa17c0e5e449e75faa67957a6216b4c342f9c5ab868474c25d5f028c3aef
+    image: chrislusf/seaweedfs:4.60@sha256:0a796e4ce986c7ebe3993de8b356ef5c702fe113f18ce999b82f872170e98bae
     restart: on-failure
     entrypoint: ['sh', '-c']
     command:
