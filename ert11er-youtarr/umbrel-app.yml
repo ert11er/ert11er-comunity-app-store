@@ -4,16 +4,10 @@ name: Youtarr
 tagline: Self-hosted YouTube downloader that automatically downloads, organizes, and schedules channel content with Plex, Jellyfin, and Emby integration
 icon: https://raw.githubusercontent.com/DialmasterOrg/Youtarr/refs/heads/main/logo.png
 category: media
-version: "v1.97.2"
+version: "v1.98.0"
 port: 3087
 description: >-
-  Youtarr is a self-hosted YouTube downloader, powered by yt-dlp, that
-  automatically downloads videos from your favorite channels and playlists.
-  It provides metadata for multiple media servers, mirrors your subscribed
-  YouTube playlists into Plex, Jellyfin, and Emby as native playlists, pulls
-  watch status back from those servers so you can filter your library by what's
-  been watched, and refreshes your Plex, Jellyfin, or Emby library after each
-  download so new videos show up right away.
+  Youtarr is a self-hosted YouTube downloader, powered by yt-dlp, that automatically downloads videos from your favorite channels and playlists. It provides metadata for multiple media servers, mirrors your subscribed YouTube playlists into Plex, Jellyfin, and Emby as native playlists, pulls watch status back from those servers so you can filter your library by what's been watched, and refreshes your Plex, Jellyfin, or Emby library after each download so new videos show up right away.
 
 
   **Getting started:**
@@ -55,29 +49,19 @@ description: >-
   **Notes:**
 
 
-  - The first account created becomes the admin. Only the admin can manage
-  service connections, app updates, and backup/restore functions.
+  - The first account created becomes the admin. Only the admin can manage service connections, app updates, and backup/restore functions.
 
-  - Set `ALLOW_REGISTRATION=false` in the app settings to block new sign-ups
-  once your account exists.
+  - Set `ALLOW_REGISTRATION=false` in the app settings to block new sign-ups once your account exists.
 
-  - The bundled MariaDB database, `config` (including `secrets.json`), download
-  `jobs`, uploaded `images`, and downloaded videos are all stored under the
-  app's `data` folder, so they survive updates and move with Umbrel's app data.
+  - The bundled MariaDB database, `config` (including `secrets.json`), download `jobs`, uploaded `images`, and downloaded videos are all stored under the app's `data` folder, so they survive updates and move with Umbrel's app data.
 
-  - Always preserve your config volume when upgrading or migrating. Loss of
-  `secrets.json` or database data means settings and API keys cannot be
-  recovered.
+  - Always preserve your config volume when upgrading or migrating. Loss of `secrets.json` or database data means settings and API keys cannot be recovered.
 
-  - Incognito mode is available to hide sensitive data (channel names, video
-  titles, URLs) across the entire UI — everything disguises as Linux ISO
-  downloads for safe screenshotting.
+  - Incognito mode is available to hide sensitive data (channel names, video titles, URLs) across the entire UI — everything disguises as Linux ISO downloads for safe screenshotting.
 
-  - Youtarr runs exclusively via Docker; direct `npm start`/Node deployments are
-  unsupported.
+  - Youtarr runs exclusively via Docker; direct `npm start`/Node deployments are unsupported.
 
-  - Downloads go to the app's `data/youtube` folder by default. Point your media
-  server (Plex, Jellyfin or Emby) at that folder to see new videos.
+  - Downloads go to the app's `data/youtube` folder by default. Point your media server (Plex, Jellyfin or Emby) at that folder to see new videos.
 developer: DialmasterOrg
 website: https://youtarr.com
 submitter: ert11er
@@ -85,7 +69,7 @@ submission: https://github.com/ert11er/ert11er-comunity-app-store
 repo: https://github.com/DialmasterOrg/Youtarr
 support: https://github.com/DialmasterOrg/Youtarr/issues
 gallery: []
-releaseNotes: ""
+releaseNotes: "## What's Changed\n### Features\n\n* add AV1 preferred video codec option ([6502f55](https://github.com/DialmasterOrg/Youtarr/commit/6502f55ee752bcc94b576bd7776ecb0a1e10b887))\n\n\n### Bug Fixes\n\n* clear security audit failures ([513ceba](https://github.com/DialmasterOrg/Youtarr/commit/513cebaf0fae19e71b30f8255942b48114372e62))\n* **activity:** respect locale and show job hours ([a18cdd6](https://github.com/DialmasterOrg/Youtarr/commit/a18cdd65d0fec39dd24bf33575583710d3490e92)), closes [#1113](https://github.com/DialmasterOrg/Youtarr/issues/1113)\n* **docs:** add missing db:create-migration npm script referenced in DATABASE.md ([6cf1ab0](https://github.com/DialmasterOrg/Youtarr/commit/6cf1ab089efe277b343d478707e1785d44c21ffb))\n* **stream:** destroy file stream when response closes ([b30f3ca](https://github.com/DialmasterOrg/Youtarr/commit/b30f3ca453ce4c09999e5ab056233d63847b407a))\n* clear security audit failures ([c7734e3](https://github.com/DialmasterOrg/Youtarr/commit/c7734e38ed823f7e56313444b372300c2f09d9e8))\n* keep resolution when AV1 is unavailable ([09965d5](https://github.com/DialmasterOrg/Youtarr/commit/09965d5014697770ea8f76418d1ac4f46e15f16c))\n* refuse URLs that list playlists instead of videos ([d404961](https://github.com/DialmasterOrg/Youtarr/commit/d404961cf732ee221cf2e234ea60564406e43240))\n* report a download group when yt-dlp crashes in it ([944b31c](https://github.com/DialmasterOrg/Youtarr/commit/944b31c217cdb5c39946aee7cb6c3c115b242d34)), closes [#1132](https://github.com/DialmasterOrg/Youtarr/issues/1132)\n\n\n### Continuous Integration\n\n* bump the github-actions group across 1 directory with 3 updates ([d80470f](https://github.com/DialmasterOrg/Youtarr/commit/d80470f051c41627ce267ccb9344b38188a466f0))\n\n## Docker Image\n```bash\ndocker pull dialmaster/youtarr:v1.98.0\n```\n\nOr use `latest`:\n```bash\ndocker pull dialmaster/youtarr:latest\n```\n\n## Full Changelog\n**Full Changelog**: https://github.com/DialmasterOrg/Youtarr/compare/v1.97.2...v1.98.0"
 dependencies: []
 path: ""
 defaultUsername: ""
